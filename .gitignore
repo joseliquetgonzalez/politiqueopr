@@ -1,0 +1,11 @@
+data/raw/
+web/node_modules/
+web/.next/
+.DS_Store
+data/votes_pdf/
+data/*.json
+web/data/
+web/public/data/
+web/out/
+web/.wrangler/
+__pycache__/
