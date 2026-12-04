@@ -17,8 +17,10 @@ const NAV = [
   ["/medidas", "Medidas"],
   ["/legisladores", "Legisladores"],
   ["/votaciones", "Votaciones"],
+  ["/leyes", "Leyes en revisión"],
+  ["/municipios", "Municipios"],
+  ["/temas", "Temas"],
   ["/colaboracion", "Colaboración"],
-  ["/temas", "Temas y tendencias"],
   ["/metodologia", "Metodología"],
 ];
 
@@ -32,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="text-lg font-bold tracking-tight">Politiqueo</span>
               <span className="hidden text-xs text-zinc-500 sm:inline">Capitolio de Puerto Rico, en datos</span>
             </Link>
-            <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-600">
+            <nav className="-mx-4 flex w-[calc(100%+2rem)] gap-x-5 overflow-x-auto whitespace-nowrap px-4 pb-1 text-sm text-zinc-600 [scrollbar-width:none] md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {NAV.map(([href, label]) => (
                 <Link key={href} href={href} className="hover:text-zinc-950">
                   {label}

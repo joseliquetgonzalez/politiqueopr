@@ -28,6 +28,12 @@ v = stats.get("votes") or {}
 if v and v["validated"] / max(1, v["sheets"]) < 0.8:
     problems.append(f"vote validation rate dropped to {v['validated']}/{v['sheets']}")
 
+g = stats.get("geo") or {}
+if g.get("with_mention", 0) < 300:
+    problems.append(f"only {g.get('with_mention')} measures name a municipio (expected hundreds)")
+if (stats.get("laws_summary") or {}).get("distinct", 0) < 300:
+    problems.append(f"only {(stats.get('laws_summary') or {}).get('distinct')} distinct laws cited")
+
 site = os.environ.get("SITE_URL", "").rstrip("/")
 if site:
     try:

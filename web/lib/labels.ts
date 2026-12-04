@@ -84,3 +84,33 @@ export function fmtMonth(ym: string) {
 }
 export const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "—");
 export const num = (n: number) => n.toLocaleString("es-PR");
+
+/** Facts that make a measure unusual (see scraper/enrich.py). Neutral wording: facts, not judgments. */
+export const HIGHLIGHT: Record<string, { label: string; short: string; explain: string }> = {
+  rapida: { label: "Entre las leyes más rápidas", short: "Ley rápida", explain: "Se convirtió en ley más rápido que el 90% de las leyes del cuatrienio." },
+  amplia: { label: "Toca muchas leyes a la vez", short: "Muchas leyes", explain: "Cita en su título más leyes distintas que el 97% de los proyectos." },
+  bipartidista: { label: "Autores de distintos partidos", short: "Varios partidos", explain: "Entre sus autores y coautores hay miembros de partidos distintos, algo poco común." },
+  renida: { label: "Votación reñida", short: "Reñida", explain: "Una votación se decidió por 3 votos o menos." },
+  abstenciones: { label: "Derrotada con más votos a favor", short: "Derrotada con más a favor", explain: "Tuvo más votos a favor que en contra, pero no alcanzó los votos requeridos." },
+  contra_mayoria: { label: "No salió como votó la delegación más grande", short: "Distinto a la delegación mayor", explain: "La mayoría de los miembros presentes de la delegación más grande votó en un sentido y el resultado fue el contrario." },
+  veto_unanime: { label: "Vetada tras aprobarse sin votos en contra", short: "Veto sin oposición", explain: "Ningún legislador votó en contra en sus votaciones registradas, pero el Ejecutivo la vetó." },
+};
+
+/** Bars that rank individuals: party is shown as text, never as bar color (red/green are reserved for outcomes). */
+export const NEUTRAL = "#8e8e99";
+
+/** What kind of attention a place gets. */
+export const BUCKET: Record<string, string> = {
+  ley: "Proyectos de ley y resoluciones conjuntas",
+  investigacion: "Investigaciones",
+  reconocimiento: "Reconocimientos",
+  otra: "Otras resoluciones",
+};
+
+/** Sequential blue ramp (light → dark) for magnitude, e.g. choropleths. */
+export const SEQ = ["#e8f1fd", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+
+export const money = (n: number) =>
+  n >= 1e6
+    ? `$${(n / 1e6).toLocaleString("es-PR", { maximumFractionDigits: 1 })} millones`
+    : `$${n.toLocaleString("es-PR", { maximumFractionDigits: 2 })}`;

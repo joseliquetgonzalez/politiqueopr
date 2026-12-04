@@ -11,7 +11,25 @@ export type Measure = {
   cuatrienio: string; filed: string | null; title: string; authors: Author[]; events: Event[]; url: string;
   status: string; status_label: string; committees: string[]; topics: string[]; action: string;
   purpose: string | null; laws_referenced: string[]; last_action: Event | null; days_to_law: number | null;
-  final_report: boolean; summary?: { synopsis: string; changes?: string[]; affected?: string[]; source: string };
+  final_report: boolean;
+  municipios: string[]; districts_named: string[]; amounts: number[];
+  laws: { key: string; name: string | null; n: number }[];
+  similar: { id: string; s: number; tag?: "same" | "template" | "near" }[];
+  highlights: { k: HighlightKind; ks: HighlightKind[]; t: string }[];
+  summary?: { synopsis: string; changes?: string[]; affected?: string[]; source: string };
+};
+export type HighlightKind = "rapida" | "amplia" | "bipartidista" | "renida" | "abstenciones" | "contra_mayoria" | "veto_unanime";
+export type DistrictMuni = { m: string; part: boolean };
+export type District = { kind: "house" | "senate" | "at_large"; id: string | null; label: string | null; municipios: DistrictMuni[] };
+export type Law = {
+  key: string; num: number; year: number; name: string | null; n: number; passed: number; became_law: number;
+  topics: string[]; parties: Record<string, number>; created_by: string | null; measures: string[]; rank: number;
+};
+export type Municipio = {
+  name: string; slug: string; fips: string; pop: number; poverty: number; income: number; n: number; per10k: number;
+  by: Partial<Record<"ley" | "investigacion" | "reconocimiento" | "otra", number>>; passed: number;
+  house: { n: number; part: boolean }[]; senate: string[]; reps: string[]; senators: string[];
+  authors: { lid: string; n: number; local: boolean }[]; measures: string[];
 };
 export type Legislator = {
   lid: string; name: string; party: string; position: string; slug: string; chamber: string;
@@ -19,6 +37,11 @@ export type Legislator = {
   by_status: Record<string, number>; by_code: Record<string, number>; topics: Record<string, number>;
   actions: Record<string, number>; by_month: Record<string, number>; measures: string[];
   collaborators: { lid: string; count: number }[]; n_collaborators: number; cross_party: number; collab_total: number; group: boolean;
+  district: District;
+  geo: null | {
+    authored: number; local: number; in_district: number | null; in_district_share: number | null;
+    top: { m: string; n: number; own: boolean }[]; measures_in_district: string[];
+  };
   voting: null | {
     rollcalls: number; yes: number; no: number; abstain: number; absent: number; attendance: number;
     party_votes: number; dissent: number; dissent_rate: number;
@@ -37,6 +60,19 @@ export type Stats = {
   median_days_to_law: number | null; n_laws: number; party_pairs: Record<string, number>;
   edges: { a: string; b: string; w: number; cross: boolean }[];
   recent_laws: string[]; recent_activity: string[]; parties: Record<string, number>; updated: string;
+  laws_top: Pick<Law, "key" | "name" | "n" | "passed" | "became_law" | "topics" | "parties">[];
+  laws_summary: { distinct: number; measures_citing: number; top10_share: number };
+  geo: {
+    viewBox: [number, number];
+    shapes: { name: string; slug: string; path: string; c: [number, number] }[];
+    municipios: Omit<Municipio, "measures" | "authors" | "reps" | "senators" | "house">[];
+    with_mention: number; bills_with_mention: number; bills: number; district_share_median: number | null;
+    census_source: string; district_source: string; district_url: string;
+  };
+  highlights: {
+    counts: Partial<Record<HighlightKind, number>>; median_days_to_law: number; p10_days_to_law: number;
+    wide_threshold: number; multi_party_share: number; examples: Partial<Record<HighlightKind, string[]>>;
+  };
   votes: {
     sheets: number; validated: number; voice: number; rollcalls: number; vote_events: number; unanimous_share: number;
     cohesion: Record<string, number>; pnp_ppd: { both: number; split: number };
@@ -69,4 +105,20 @@ export function legislator(lid: string) {
 }
 export function legislatorBySlug(slug: string) {
   return legislators().find((l) => l.slug === slug);
+}
+
+export const laws = () => load<Law[]>("laws.json");
+let lawByKey: Map<string, Law> | null = null;
+export function law(key: string) {
+  if (!lawByKey) lawByKey = new Map(laws().map((l) => [l.key, l]));
+  return lawByKey.get(key);
+}
+/** Laws cited by at least two measures get their own page. */
+export const lawPages = () => laws().filter((l) => l.n >= 2);
+export const municipios = () => load<Municipio[]>("municipios.json");
+export function municipio(slug: string) {
+  return municipios().find((m) => m.slug === slug);
+}
+export function municipioByName(name: string) {
+  return municipios().find((m) => m.name === name);
 }

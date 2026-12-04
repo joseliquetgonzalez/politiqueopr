@@ -2,7 +2,7 @@ import Link from "next/link";
 import { people, stats } from "@/lib/data";
 import { Card, PageHeader, Stat } from "@/components/ui";
 import { BarList } from "@/components/charts";
-import { fmtDate, num, partyColor, partyShort, PARTY_NAME } from "@/lib/labels";
+import { fmtDate, num, partyColor, partyShort, PARTY_NAME, NEUTRAL } from "@/lib/labels";
 
 export const metadata = { title: "Votaciones" };
 
@@ -50,7 +50,7 @@ export default function Page() {
           return (
             <Card key={c} title={`Ausencias en votaciones — ${c}`} sub="% de votaciones nominales verificadas en que estuvo ausente (mayor a menor)">
               <BarList unit="%" rows={[...g].sort((a, b) => a.voting!.attendance - b.voting!.attendance).slice(0, 12).map((l) => ({
-                label: `${l.name} (${partyShort(l.party)})`, value: Math.round((1 - l.voting!.attendance) * 1000) / 10, href: `/legisladores/${l.slug}`, color: partyColor(l.party),
+                label: `${l.name} (${partyShort(l.party)})`, value: Math.round((1 - l.voting!.attendance) * 1000) / 10, href: `/legisladores/${l.slug}`, color: NEUTRAL,
               }))} />
             </Card>
           );
@@ -63,7 +63,7 @@ export default function Page() {
           return (
             <Card key={c} title={`Más votos contra su partido — ${c}`} sub="Votos distintos a la mayoría de su delegación">
               <BarList rows={[...g].sort((a, b) => b.voting!.dissent - a.voting!.dissent).slice(0, 12).map((l) => ({
-                label: `${l.name} (${partyShort(l.party)})`, value: l.voting!.dissent, href: `/legisladores/${l.slug}`, color: partyColor(l.party),
+                label: `${l.name} (${partyShort(l.party)})`, value: l.voting!.dissent, href: `/legisladores/${l.slug}`, color: NEUTRAL,
                 note: `${pct(l.voting!.dissent_rate)} de ${l.voting!.party_votes} votos`,
               }))} />
             </Card>

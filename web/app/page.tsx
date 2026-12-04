@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { measures, stats, people, measure } from "@/lib/data";
+import { measures, stats, people, measure, municipios } from "@/lib/data";
+import { PRMap } from "@/components/prmap";
 import { funnel, BILLS } from "@/lib/analysis";
 import { Card, Stat, PageHeader, MeasureList } from "@/components/ui";
 import { BarList, MonthColumns, SegmentedBar } from "@/components/charts";
-import { num, pct, fmtDate, STATUS, SERIES, partyColor, PARTY_NAME, CODE_GROUP } from "@/lib/labels";
+import { num, pct, fmtDate, STATUS, SERIES, partyColor, PARTY_NAME, CODE_GROUP, HIGHLIGHT } from "@/lib/labels";
 
 export default function Home() {
   const ms = measures();
@@ -34,8 +35,8 @@ export default function Home() {
     .map(([label, value]) => ({ label, value, color: SERIES[0] }));
 
   const recentLaws = st.recent_laws.map((id) => measure(id)!).map((m) => ({
-    id: m.id, ref: m.ref, code: m.code, title: m.title, status: m.status, status_label: m.status_label,
-    date: m.last_action?.date, dateLabel: "firmada",
+    id: m.id, ref: m.ref, code: m.code, title: m.purpose ? `${m.purpose}.` : m.title, status: m.status, status_label: m.status_label,
+    date: m.last_action?.date, dateLabel: "firmada", event: m.topics[0],
   }));
   const recent = st.recent_activity.slice(0, 10).map((id) => measure(id)!).map((m) => ({
     id: m.id, ref: m.ref, code: m.code, title: m.title, status: m.status, status_label: m.status_label,
@@ -86,6 +87,28 @@ export default function Home() {
         </Card>
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card title="Las leyes que más se están cambiando" sub="Medidas de este cuatrienio que citan cada ley" right={<Link href="/leyes" className="text-sm text-zinc-500 underline">Ver todas</Link>}>
+          <BarList rows={st.laws_top.slice(0, 8).map((l) => ({ label: l.name ?? `Ley ${l.key}`, value: l.n, href: `/leyes/${l.key}`, note: `Ley ${l.key}` }))} />
+        </Card>
+        <Card title="Dónde pone su atención" sub="Medidas que nombran cada municipio en su título" right={<Link href="/municipios" className="text-sm text-zinc-500 underline">Ver mapa</Link>}>
+          <PRMap viewBox={st.geo.viewBox} shapes={st.geo.shapes} metrics={[{ key: "n", label: "Medidas", values: Object.fromEntries(municipios().map((m) => [m.slug, m.n])), fmt: "int", breaks: [10, 15, 20, 30, 45] }]} />
+        </Card>
+        <Card title="Fuera de lo común" sub="Medidas que se apartan de lo típico, por un dato verificable">
+          <ul className="space-y-2.5 text-sm">
+            {Object.entries(HIGHLIGHT).filter(([k]) => st.highlights.counts[k as keyof typeof st.highlights.counts]).map(([k, v]) => (
+              <li key={k}>
+                <a href={`/medidas?hl=${k}`} className="flex items-baseline justify-between gap-3 hover:underline">
+                  <span className="font-medium">{v.label}</span>
+                  <span className="tabular-nums text-zinc-600">{num(st.highlights.counts[k as keyof typeof st.highlights.counts] ?? 0)}</span>
+                </a>
+                <p className="text-xs text-zinc-500">{v.explain}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Medidas radicadas por mes" sub="Todas las medidas, ambos cuerpos">
           <MonthColumns label="Medidas radicadas" data={months.map(([month, v]) => ({ month, value: v.filed ?? 0 }))} />
@@ -105,7 +128,7 @@ export default function Home() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2" title="Leyes más recientes" right={<Link href="/medidas?status=law" className="text-sm text-zinc-500 underline">Todas las leyes</Link>}>
+        <Card className="lg:col-span-2" title="Leyes más recientes" sub="Su propósito declarado, según el título oficial" right={<Link href="/medidas?status=law" className="text-sm text-zinc-500 underline">Todas las leyes</Link>}>
           <MeasureList items={recentLaws.slice(0, 8)} />
         </Card>
         <Card title="Composición" sub="Legisladores con medidas radicadas, por partido según SUTRA">
@@ -120,6 +143,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-xs text-zinc-500">Suma más de 78 porque incluye a quienes sustituyeron a otro legislador durante el cuatrienio.</p>
           <h3 className="mb-2 mt-6 text-sm font-medium">Actividad más reciente</h3>
           <MeasureList items={recent.slice(0, 5)} />
         </Card>

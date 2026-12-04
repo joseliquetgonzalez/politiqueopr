@@ -2,7 +2,7 @@ import { people, stats, measures } from "@/lib/data";
 import { Card, PageHeader } from "@/components/ui";
 import { BarList } from "@/components/charts";
 import Network from "@/components/network";
-import { partyColor, partyShort, num, pct } from "@/lib/labels";
+import { partyColor, partyShort, num, pct, NEUTRAL } from "@/lib/labels";
 
 export const metadata = { title: "Colaboración" };
 
@@ -97,10 +97,10 @@ export default function Page() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Más colaboración con otros partidos" sub="% de sus co-firmas que son con legisladores de otro partido (mín. 20 co-firmas)">
-          <BarList unit="%" max={100} rows={topCross.map((l) => ({ label: `${l.name} (${partyShort(l.party)})`, value: Math.round((100 * l.cross_party) / l.collab_total), href: `/legisladores/${l.slug}`, color: partyColor(l.party) }))} />
+          <BarList unit="%" max={100} rows={topCross.map((l) => ({ label: `${l.name} (${partyShort(l.party)})`, value: Math.round((100 * l.cross_party) / l.collab_total), href: `/legisladores/${l.slug}`, color: NEUTRAL }))} />
         </Card>
         <Card title="Red más amplia" sub="Número de legisladores distintos con quienes ha firmado">
-          <BarList rows={topCollab.map((l) => ({ label: `${l.name} (${partyShort(l.party)})`, value: l.n_collaborators, href: `/legisladores/${l.slug}`, color: partyColor(l.party) }))} />
+          <BarList rows={topCollab.map((l) => ({ label: `${l.name} (${partyShort(l.party)})`, value: l.n_collaborators, href: `/legisladores/${l.slug}`, color: NEUTRAL }))} />
         </Card>
       </div>
     </div>

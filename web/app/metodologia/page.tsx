@@ -52,7 +52,7 @@ export default function Page() {
           <li><b>{STATUS.joint_res_approved.label}</b>: existe un evento &ldquo;Res. Conj. NN-AAAA&rdquo;.</li>
           <li><b>{STATUS.vetoed.label}</b>: &ldquo;Veto Expreso&rdquo; o &ldquo;Veto de Bolsillo&rdquo;.</li>
           <li><b>{STATUS.withdrawn.label}</b>: &ldquo;Retirada por su Autor&rdquo; o nombramiento retirado.</li>
-          <li><b>{STATUS.defeated.label}</b>: derrotada en votación (y no reconsiderada luego).</li>
+          <li><b>{STATUS.defeated.label}</b>: derrotada en votación y sin trámite posterior que la reabra (reconsideración, devolución a comisión o aprobación).</li>
           <li><b>{STATUS.approved.label}</b>: resolución de un solo cuerpo aprobada.</li>
           <li><b>{STATUS.to_governor.label}</b>: enviada o notificada al Ejecutivo, pendiente de firma.</li>
           <li><b>Aprobada en uno o ambos cuerpos</b>: evento &ldquo;Aprobado … en Votación Final&rdquo;.</li>
@@ -117,6 +117,83 @@ export default function Page() {
           (&ldquo;según regla 47.7&rdquo;) no registran posiciones individuales y se excluyen de las estadísticas personales.
           &ldquo;Contra su partido&rdquo; significa votar distinto a la mayoría de los miembros de su delegación que votaron a favor o
           en contra en esa votación. La asistencia se mide solo en votaciones nominales verificadas.
+        </p>
+      </section>
+
+      <section id="leyes">
+        <h2 className="mb-2 text-xl font-semibold">Leyes que se están cambiando</h2>
+        <p>
+          Se identifican las leyes que cita cada título oficial, en sus dos formatos: &ldquo;Ley 60-2019&rdquo; y
+          &ldquo;Ley Núm. 54 de 15 de agosto de 1989&rdquo; (ambas se agrupan como número-año). El nombre de cada ley es el
+          que aparece en los propios títulos después de &ldquo;conocida como&rdquo;; cuando distintos títulos usan nombres
+          distintos, se muestra el más frecuente. Citar una ley casi siempre significa enmendarla, pero algunas medidas solo
+          la mencionan como referencia. Actualmente {st.laws_summary.distinct.toLocaleString("es-PR")} leyes distintas son
+          citadas por {st.laws_summary.measures_citing.toLocaleString("es-PR")} medidas.
+        </p>
+      </section>
+
+      <section id="municipios">
+        <h2 className="mb-2 text-xl font-semibold">Municipios y distritos</h2>
+        <p>
+          Una medida &ldquo;menciona&rdquo; un municipio cuando su título oficial lo nombra. Se excluyen coincidencias que no se
+          refieren al municipio: barrios o lugares con el mismo nombre (&ldquo;barrio Florida&rdquo;, &ldquo;Punta Salinas&rdquo;,
+          &ldquo;Culebra Alto&rdquo;), &ldquo;Río Grande de Loíza&rdquo; y &ldquo;Ponce de León&rdquo;. También se detectan
+          menciones explícitas a un distrito (&ldquo;Distrito Representativo Núm. 13&rdquo;). Los nombramientos no se cuentan.
+        </p>
+        <p className="mt-2">
+          Los distritos y los municipios que los componen provienen de la{" "}
+          <a className="underline" href={st.geo.district_url}>{st.geo.district_source}</a>. Algunos municipios están divididos
+          entre varios distritos; en ese caso una mención cuenta para todos los distritos que lo comparten. La población, la
+          pobreza y el ingreso provienen de {st.geo.census_source}.
+        </p>
+        <p className="mt-2 text-sm text-zinc-600">
+          Límite importante: las leyes de aplicación general benefician a toda la isla sin nombrar lugares, así que este
+          análisis mide la atención <i>explícita</i> a lugares específicos, no el impacto total. Para cada legislador se usan
+          solo las medidas que radicó como autor principal. Una medida cuenta como &ldquo;de su distrito&rdquo; si nombra al
+          menos un municipio del distrito (aunque nombre otros) o al distrito mismo; los municipios divididos entre varios
+          distritos, como San Juan, Bayamón o Ponce, cuentan para todos ellos. En municipios muy pequeños (Culebra, con unos
+          1,300 habitantes) las cifras por habitante varían mucho con pocas medidas, y el Censo las estima con mayor margen de error.
+        </p>
+      </section>
+
+      <section id="similares">
+        <h2 className="mb-2 text-xl font-semibold">Medidas parecidas</h2>
+        <p>
+          Se comparan las palabras de los títulos oficiales con una técnica estándar de recuperación de información (TF-IDF y
+          similitud de coseno): pesan más las palabras poco comunes que dos títulos comparten, como el nombre de un programa
+          o la ley que enmiendan, y menos las fórmulas que se repiten en todas las medidas (&ldquo;para enmendar el
+          Artículo…&rdquo;). &ldquo;Mismo título&rdquo; suele indicar la misma propuesta radicada en ambos cuerpos o radicada de
+          nuevo; &ldquo;misma plantilla&rdquo;, títulos iguales salvo el lugar, la fecha o un número (por ejemplo, la misma
+          investigación para distintas regiones). No se comparan nombramientos ni felicitaciones. Es una comparación de redacción, no de contenido
+          legal: dos títulos parecidos pueden proponer cambios distintos.
+        </p>
+      </section>
+
+      <section id="destacados">
+        <h2 className="mb-2 text-xl font-semibold">Fuera de lo común</h2>
+        <p>Una medida se marca cuando cumple una condición verificable, siempre comparada con el resto del cuatrienio:</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+          <li><b>Entre las leyes más rápidas</b>: se convirtió en ley en {st.highlights.p10_days_to_law} días o menos (el 10% más rápido; la mediana es {st.highlights.median_days_to_law} días).</li>
+          <li><b>Toca muchas leyes a la vez</b>: su título cita {st.highlights.wide_threshold} o más leyes distintas (menos del 3% de los proyectos).</li>
+          <li><b>Autores de distintos partidos</b>: proyecto o resolución conjunta cuyos autores y coautores incluyen miembros de al menos dos partidos (no cuenta a independientes) ({(st.highlights.multi_party_share * 100).toFixed(0)}% de los proyectos).</li>
+          <li><b>Votación reñida</b>: una diferencia de 3 votos o menos entre votos a favor y en contra.</li>
+          <li><b>Derrotada con más votos a favor</b>: más votos a favor que en contra, pero el evento oficial la registra como derrotada porque no alcanzó los votos requeridos. Si luego fue reconsiderada y aprobada, se indica.</li>
+          <li><b>No salió como votó la delegación más grande</b>: según la hoja de votación verificada, más de la mitad de los miembros presentes de la delegación más grande votó en un sentido y el resultado oficial fue el contrario. Cuando la mayoría de esa delegación se abstuvo, se dice así.</li>
+          <li><b>Vetada sin votos en contra</b>: vetada a pesar de no tener votos en contra en ninguna de sus votaciones registradas.</li>
+        </ul>
+        <p className="mt-2 text-sm text-zinc-600">
+          Estas marcas describen hechos del trámite; no son juicios sobre la calidad o el impacto de la medida. Cada marca
+          muestra en la página de la medida el dato exacto que la justifica.
+        </p>
+      </section>
+
+      <section id="alcance">
+        <h2 className="mb-2 text-xl font-semibold">Alcance de una medida</h2>
+        <p>
+          El sitio no estima el &ldquo;impacto&rdquo; de una medida, porque eso requiere juicios que los datos no pueden
+          sostener. En su lugar muestra hechos que indican su alcance: si crea una ley nueva o enmienda una existente, qué
+          leyes cita y cuántas otras medidas buscan cambiar esas mismas leyes, si nombra lugares específicos o es de
+          aplicación general, y las cantidades de dinero que aparecen en su título.
         </p>
       </section>
 

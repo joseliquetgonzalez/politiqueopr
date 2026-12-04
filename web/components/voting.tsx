@@ -52,7 +52,7 @@ export function VotingSection({ l, peers }: { l: Legislator; peers: Legislator[]
             <p className="text-sm text-zinc-500">Siempre votó con la mayoría de su partido en las votaciones verificadas.</p>
           )}
         </Card>
-        <Card title="Con quién vota" sub="% de votaciones (a favor o en contra) en que coincidieron, mín. 40 compartidas">
+        <Card title="Con quién vota" sub="Solo votaciones divididas (con al menos un voto en contra), porque en las unánimes todos coinciden. Mínimo 25 compartidas.">
           <h3 className="mb-1 text-xs font-medium text-zinc-500">Más coincidencia fuera de su partido</h3>
           <AlignList items={v.closest_other_party} />
           <h3 className="mb-1 mt-4 text-xs font-medium text-zinc-500">Menos coincidencia</h3>

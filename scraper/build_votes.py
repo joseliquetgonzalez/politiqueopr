@@ -72,6 +72,8 @@ def apply(measures, leg, stats):
                 if v != maj:
                     a["dissent"] += 1
                     dissents[lid].append({"mid": rc["mid"], "ev": rc["ev"], "date": rc["date"], "vote": v, "party_vote": maj})
+        if not rc["official"]["no"]:  # agreement is measured on divided votes only; unanimous ones say nothing
+            continue
         voters = sorted(l for l, v in rc["votes"].items() if v in YN)
         for x, y in combinations(voters, 2):
             pair_shared[(x, y)] += 1
@@ -80,7 +82,7 @@ def apply(measures, leg, stats):
 
     agree_of = defaultdict(list)
     for (x, y), n in pair_shared.items():
-        if n < 40:
+        if n < 25:
             continue
         r = pair_agree[(x, y)] / n
         agree_of[x].append((y, r, n))

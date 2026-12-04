@@ -1,0 +1,720 @@
+{
+ "house": {
+  "1": [
+   {
+    "m": "San Juan",
+    "part": true
+   }
+  ],
+  "2": [
+   {
+    "m": "San Juan",
+    "part": true
+   }
+  ],
+  "3": [
+   {
+    "m": "San Juan",
+    "part": true
+   }
+  ],
+  "4": [
+   {
+    "m": "San Juan",
+    "part": true
+   }
+  ],
+  "5": [
+   {
+    "m": "San Juan",
+    "part": true
+   },
+   {
+    "m": "Guaynabo",
+    "part": true
+   },
+   {
+    "m": "Aguas Buenas",
+    "part": false
+   }
+  ],
+  "6": [
+   {
+    "m": "Guaynabo",
+    "part": true
+   },
+   {
+    "m": "Cataño",
+    "part": true
+   },
+   {
+    "m": "Bayamón",
+    "part": true
+   }
+  ],
+  "7": [
+   {
+    "m": "Bayamón",
+    "part": true
+   }
+  ],
+  "8": [
+   {
+    "m": "Bayamón",
+    "part": true
+   }
+  ],
+  "9": [
+   {
+    "m": "Bayamón",
+    "part": true
+   },
+   {
+    "m": "Toa Alta",
+    "part": false
+   }
+  ],
+  "10": [
+   {
+    "m": "Cataño",
+    "part": true
+   },
+   {
+    "m": "Toa Baja",
+    "part": false
+   }
+  ],
+  "11": [
+   {
+    "m": "Dorado",
+    "part": false
+   },
+   {
+    "m": "Vega Alta",
+    "part": true
+   },
+   {
+    "m": "Vega Baja",
+    "part": true
+   }
+  ],
+  "12": [
+   {
+    "m": "Morovis",
+    "part": false
+   },
+   {
+    "m": "Vega Alta",
+    "part": true
+   },
+   {
+    "m": "Vega Baja",
+    "part": true
+   },
+   {
+    "m": "Manatí",
+    "part": true
+   }
+  ],
+  "13": [
+   {
+    "m": "Manatí",
+    "part": true
+   },
+   {
+    "m": "Barceloneta",
+    "part": false
+   },
+   {
+    "m": "Florida",
+    "part": false
+   },
+   {
+    "m": "Arecibo",
+    "part": true
+   }
+  ],
+  "14": [
+   {
+    "m": "Arecibo",
+    "part": true
+   },
+   {
+    "m": "Hatillo",
+    "part": true
+   }
+  ],
+  "15": [
+   {
+    "m": "Hatillo",
+    "part": true
+   },
+   {
+    "m": "Camuy",
+    "part": false
+   },
+   {
+    "m": "Quebradillas",
+    "part": false
+   }
+  ],
+  "16": [
+   {
+    "m": "Isabela",
+    "part": false
+   },
+   {
+    "m": "San Sebastián",
+    "part": false
+   },
+   {
+    "m": "Aguadilla",
+    "part": true
+   }
+  ],
+  "17": [
+   {
+    "m": "Aguadilla",
+    "part": true
+   },
+   {
+    "m": "Moca",
+    "part": true
+   }
+  ],
+  "18": [
+   {
+    "m": "Moca",
+    "part": true
+   },
+   {
+    "m": "Añasco",
+    "part": false
+   },
+   {
+    "m": "Aguada",
+    "part": false
+   },
+   {
+    "m": "Rincón",
+    "part": false
+   }
+  ],
+  "19": [
+   {
+    "m": "Mayagüez",
+    "part": false
+   },
+   {
+    "m": "San Germán",
+    "part": true
+   }
+  ],
+  "20": [
+   {
+    "m": "Cabo Rojo",
+    "part": false
+   },
+   {
+    "m": "Hormigueros",
+    "part": false
+   },
+   {
+    "m": "San Germán",
+    "part": true
+   }
+  ],
+  "21": [
+   {
+    "m": "Las Marías",
+    "part": false
+   },
+   {
+    "m": "Lajas",
+    "part": false
+   },
+   {
+    "m": "Sabana Grande",
+    "part": false
+   },
+   {
+    "m": "Maricao",
+    "part": false
+   },
+   {
+    "m": "Guánica",
+    "part": false
+   },
+   {
+    "m": "Yauco",
+    "part": true
+   }
+  ],
+  "22": [
+   {
+    "m": "Lares",
+    "part": false
+   },
+   {
+    "m": "Utuado",
+    "part": false
+   },
+   {
+    "m": "Ciales",
+    "part": false
+   },
+   {
+    "m": "Adjuntas",
+    "part": true
+   },
+   {
+    "m": "Jayuya",
+    "part": true
+   }
+  ],
+  "23": [
+   {
+    "m": "Guayanilla",
+    "part": false
+   },
+   {
+    "m": "Peñuelas",
+    "part": false
+   },
+   {
+    "m": "Adjuntas",
+    "part": true
+   },
+   {
+    "m": "Yauco",
+    "part": true
+   },
+   {
+    "m": "Ponce",
+    "part": true
+   }
+  ],
+  "24": [
+   {
+    "m": "Ponce",
+    "part": true
+   }
+  ],
+  "25": [
+   {
+    "m": "Ponce",
+    "part": true
+   },
+   {
+    "m": "Jayuya",
+    "part": true
+   },
+   {
+    "m": "Juana Díaz",
+    "part": true
+   }
+  ],
+  "26": [
+   {
+    "m": "Orocovis",
+    "part": false
+   },
+   {
+    "m": "Villalba",
+    "part": false
+   },
+   {
+    "m": "Coamo",
+    "part": true
+   },
+   {
+    "m": "Barranquitas",
+    "part": true
+   },
+   {
+    "m": "Corozal",
+    "part": true
+   }
+  ],
+  "27": [
+   {
+    "m": "Juana Díaz",
+    "part": true
+   },
+   {
+    "m": "Santa Isabel",
+    "part": true
+   },
+   {
+    "m": "Coamo",
+    "part": true
+   },
+   {
+    "m": "Aibonito",
+    "part": false
+   }
+  ],
+  "28": [
+   {
+    "m": "Naranjito",
+    "part": false
+   },
+   {
+    "m": "Comerío",
+    "part": false
+   },
+   {
+    "m": "Corozal",
+    "part": true
+   },
+   {
+    "m": "Barranquitas",
+    "part": true
+   }
+  ],
+  "29": [
+   {
+    "m": "Cidra",
+    "part": false
+   },
+   {
+    "m": "Cayey",
+    "part": false
+   }
+  ],
+  "30": [
+   {
+    "m": "Arroyo",
+    "part": false
+   },
+   {
+    "m": "Guayama",
+    "part": false
+   },
+   {
+    "m": "Salinas",
+    "part": false
+   },
+   {
+    "m": "Santa Isabel",
+    "part": true
+   }
+  ],
+  "31": [
+   {
+    "m": "Caguas",
+    "part": true
+   },
+   {
+    "m": "Gurabo",
+    "part": true
+   }
+  ],
+  "32": [
+   {
+    "m": "Caguas",
+    "part": true
+   }
+  ],
+  "33": [
+   {
+    "m": "Gurabo",
+    "part": true
+   },
+   {
+    "m": "Juncos",
+    "part": false
+   },
+   {
+    "m": "Las Piedras",
+    "part": true
+   },
+   {
+    "m": "San Lorenzo",
+    "part": true
+   }
+  ],
+  "34": [
+   {
+    "m": "San Lorenzo",
+    "part": true
+   },
+   {
+    "m": "Patillas",
+    "part": false
+   },
+   {
+    "m": "Maunabo",
+    "part": false
+   },
+   {
+    "m": "Yabucoa",
+    "part": false
+   }
+  ],
+  "35": [
+   {
+    "m": "Humacao",
+    "part": false
+   },
+   {
+    "m": "Naguabo",
+    "part": false
+   },
+   {
+    "m": "Las Piedras",
+    "part": true
+   }
+  ],
+  "36": [
+   {
+    "m": "Vieques",
+    "part": false
+   },
+   {
+    "m": "Culebra",
+    "part": false
+   },
+   {
+    "m": "Ceiba",
+    "part": false
+   },
+   {
+    "m": "Fajardo",
+    "part": false
+   },
+   {
+    "m": "Luquillo",
+    "part": false
+   },
+   {
+    "m": "Río Grande",
+    "part": true
+   }
+  ],
+  "37": [
+   {
+    "m": "Río Grande",
+    "part": true
+   },
+   {
+    "m": "Loíza",
+    "part": false
+   },
+   {
+    "m": "Canóvanas",
+    "part": true
+   }
+  ],
+  "38": [
+   {
+    "m": "Canóvanas",
+    "part": true
+   },
+   {
+    "m": "Carolina",
+    "part": true
+   },
+   {
+    "m": "Trujillo Alto",
+    "part": true
+   }
+  ],
+  "39": [
+   {
+    "m": "Carolina",
+    "part": true
+   },
+   {
+    "m": "Trujillo Alto",
+    "part": true
+   }
+  ],
+  "40": [
+   {
+    "m": "Carolina",
+    "part": true
+   }
+  ]
+ },
+ "senate": {
+  "I": {
+   "name": "San Juan",
+   "house": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "municipios": [
+    "Aguas Buenas",
+    "Guaynabo",
+    "San Juan"
+   ]
+  },
+  "II": {
+   "name": "Bayamón",
+   "house": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "municipios": [
+    "Bayamón",
+    "Cataño",
+    "Guaynabo",
+    "Toa Alta",
+    "Toa Baja"
+   ]
+  },
+  "III": {
+   "name": "Arecibo",
+   "house": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "municipios": [
+    "Arecibo",
+    "Barceloneta",
+    "Camuy",
+    "Dorado",
+    "Florida",
+    "Hatillo",
+    "Manatí",
+    "Morovis",
+    "Quebradillas",
+    "Vega Alta",
+    "Vega Baja"
+   ]
+  },
+  "IV": {
+   "name": "Aguadilla",
+   "house": [
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "municipios": [
+    "Aguada",
+    "Aguadilla",
+    "Añasco",
+    "Cabo Rojo",
+    "Hormigueros",
+    "Isabela",
+    "Mayagüez",
+    "Moca",
+    "Rincón",
+    "San Germán",
+    "San Sebastián"
+   ]
+  },
+  "V": {
+   "name": "Ponce",
+   "house": [
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "municipios": [
+    "Adjuntas",
+    "Ciales",
+    "Guayanilla",
+    "Guánica",
+    "Jayuya",
+    "Juana Díaz",
+    "Lajas",
+    "Lares",
+    "Las Marías",
+    "Maricao",
+    "Peñuelas",
+    "Ponce",
+    "Sabana Grande",
+    "Utuado",
+    "Yauco"
+   ]
+  },
+  "VI": {
+   "name": "Guayama",
+   "house": [
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "municipios": [
+    "Aibonito",
+    "Arroyo",
+    "Barranquitas",
+    "Cayey",
+    "Cidra",
+    "Coamo",
+    "Comerío",
+    "Corozal",
+    "Guayama",
+    "Juana Díaz",
+    "Naranjito",
+    "Orocovis",
+    "Salinas",
+    "Santa Isabel",
+    "Villalba"
+   ]
+  },
+  "VII": {
+   "name": "Humacao",
+   "house": [
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "municipios": [
+    "Caguas",
+    "Gurabo",
+    "Humacao",
+    "Juncos",
+    "Las Piedras",
+    "Maunabo",
+    "Naguabo",
+    "Patillas",
+    "San Lorenzo",
+    "Yabucoa"
+   ]
+  },
+  "VIII": {
+   "name": "Carolina",
+   "house": [
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "municipios": [
+    "Canóvanas",
+    "Carolina",
+    "Ceiba",
+    "Culebra",
+    "Fajardo",
+    "Loíza",
+    "Luquillo",
+    "Río Grande",
+    "Trujillo Alto",
+    "Vieques"
+   ]
+  }
+ },
+ "source": "Séptima Junta Constitucional de Revisión de Distritos Electorales (2022)",
+ "source_url": "https://juntaconstitucionalderedistribucion.pr/wp-content/uploads/2022/07/Descripcion_y_analisis_poblacional_distritos-representativos.pdf"
+}

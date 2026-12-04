@@ -241,6 +241,12 @@ def parse_detail(mid, html):
 FINAL_STATUSES = {"law", "joint_res_approved", "vetoed", "withdrawn", "approved", "confirmed", "rejected", "defeated"}
 
 
+def reopened(low):
+    """True when something after the last defeat reopened the measure (reconsideration, sent back, left pending, approved)."""
+    i = max(i for i, n in enumerate(low) if "derrotad" in n)
+    return any(re.search(r"reconsider|devuelt|qued[oó] pendiente|aprobad|informe", n) for n in low[i + 1:])
+
+
 def derive_status(m):
     names = [e["name"] for e in m["events"]]
     low = [n.lower() for n in names]
@@ -249,7 +255,7 @@ def derive_status(m):
     law = next((n for n in names if re.match(r"^Ley\s+\d+-\d{4}", n)), None)
     rcj = next((n for n in names if re.match(r"^Res\.?\s*Conj", n, re.I)), None)
     has = lambda *ks: any(any(k in n for k in ks) for n in low)
-    first_vote = lambda body: any("votación final" in n and body in n for n in low)
+    first_vote = lambda body: any("votación final" in n and body in n and "derrot" not in n for n in low)
     passed_c, passed_s = first_vote("cámara"), first_vote("senado")
 
     last = low[-1] if low else ""
@@ -270,7 +276,7 @@ def derive_status(m):
             st, label = "rejected", "Rechazado"
         else:
             st, label = "pending", "Pendiente de confirmación"
-    elif has("derrotad") and not (last.startswith("se reconsider") or "aprobad" in last):
+    elif has("derrotad") and not reopened(low):
         st, label = "defeated", "Derrotada"
     elif code in ("RC", "RS") and (has("aprobad") or passed_c or passed_s):
         st, label = "approved", "Aprobada"

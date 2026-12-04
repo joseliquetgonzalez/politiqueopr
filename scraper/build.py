@@ -152,7 +152,9 @@ def main():
                 body = "Senado" if a["position"].lower().startswith("senador") else "Cámara"
                 a["name"] = f"Delegación {a['party']} ({body})"
 
+    from sutra import derive_status
     for m in measures:
+        m.update(derive_status(m))  # re-derive so status-rule fixes apply without re-parsing every page
         m["final_report"] = any("informe final" in e["name"].lower() for e in m["events"])
         m["topics"] = classify_topics(m)
         m["action"] = classify_action(m)
@@ -282,6 +284,9 @@ def main():
 
     import build_votes
     build_votes.apply(measures, leg, stats)
+    import enrich
+    names = enrich.apply(measures, leg, stats)["municipio_names"]
+    mu_idx = {n: i for i, n in enumerate(names)}
 
     index = [{
         "id": m["id"], "ref": m["ref"], "code": m["code"], "t": m["title"] if len(m["title"]) <= 280 else m["title"][:277].rsplit(" ", 1)[0] + "…", "f": m["filed"],
@@ -289,13 +294,27 @@ def main():
         "au": [a["lid"] for a in m["authors"] if a["role"] == "author"],
         "co": [a["lid"] for a in m["authors"] if a["role"] == "coauthor"],
         "la": (m["last_action"] or {}).get("date"),
+        **({"lw": m["laws_referenced"]} if m["laws_referenced"] else {}),
+        **({"mu": [mu_idx[x] for x in m["municipios"]]} if m["municipios"] else {}),
+        **({"hl": sorted({k for h in m["highlights"] for k in h["ks"]})} if m["highlights"] else {}),
     } for m in measures]
     leg_index = {L["lid"]: {"n": L["name"], "p": L["party"], "s": L["slug"]} for L in leg.values()}
+
+    # words of long titles beyond the truncated "t", loaded by the explorer only when someone searches
+    extra = {}
+    for m in measures:
+        if len(m["title"]) > 280:
+            seen = set(re.findall(r"[a-z0-9][a-z0-9.\-]+", norm(m["title"][:277])))
+            words = [w for w in dict.fromkeys(re.findall(r"[a-z0-9][a-z0-9.\-]+", norm(m["title"]))) if len(w) >= 3 and w not in seen]
+            if words:
+                extra[m["id"]] = " ".join(words)
+    (PUB / "search.json").write_text(json.dumps(extra, ensure_ascii=False, separators=(",", ":")))
 
     (OUT / "measures.json").write_text(json.dumps(measures, ensure_ascii=False))
     (OUT / "legislators.json").write_text(json.dumps(sorted(leg.values(), key=lambda L: -L["total"]), ensure_ascii=False))
     (OUT / "stats.json").write_text(json.dumps(stats, ensure_ascii=False))
-    (PUB / "index.json").write_text(json.dumps({"m": index, "l": leg_index}, ensure_ascii=False, separators=(",", ":")))
+    (PUB / "index.json").write_text(json.dumps({"m": index, "l": leg_index, "mun": names,
+                                              "lawn": {k: n for k, n in ((L["key"], L["name"]) for L in json.loads((OUT / "laws.json").read_text())) if n}}, ensure_ascii=False, separators=(",", ":")))
     print(f"{len(measures)} measures, {len(leg)} legislators, {len(edge_list)} collaboration pairs")
     print("status:", dict(status_counts))
     print("actions:", dict(action_counts.most_common()))

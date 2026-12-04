@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { legislators, people, legislatorBySlug, legislator, measure } from "@/lib/data";
 import { Card, Stat, MeasureList, PartyDot } from "@/components/ui";
 import { VotingSection } from "@/components/voting";
+import { DistrictSection } from "@/components/district";
 import { BarList, MonthColumns, SegmentedBar } from "@/components/charts";
-import { PARTY_NAME, STATUS, num, pct, partyColor } from "@/lib/labels";
+import { PARTY_NAME, STATUS, num, pct, NEUTRAL } from "@/lib/labels";
 
 export function generateStaticParams() {
   return legislators().map((l) => ({ slug: l.slug }));
@@ -40,7 +41,7 @@ export default async function Page({ params }: PageProps<"/legisladores/[slug]">
         <Link href="/legisladores" className="text-sm text-zinc-500 hover:underline">Legisladores</Link>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{l.name}</h1>
         <div className="mt-1 flex flex-wrap items-center gap-3 text-zinc-600">
-          <PartyDot party={l.party} /> <span>{PARTY_NAME[l.party] ?? l.party}</span> · <span>{l.position || l.chamber}</span>
+          <PartyDot party={l.party} /> <span>{PARTY_NAME[l.party] ?? l.party}</span> · <span>{l.position || l.chamber}</span>{/Acumulaci/.test(l.position) && <span className="text-sm text-zinc-500">(electo por toda la isla)</span>}
         </div>
       </div>
 
@@ -48,11 +49,13 @@ export default async function Page({ params }: PageProps<"/legisladores/[slug]">
         <Stat label="Como autor" value={num(l.authored)} note={l.group ? "delegación de partido" : `#${rank} de ${peers.length} en ${l.chamber === "Senado" ? "el Senado" : "la Cámara"}`} />
         <Stat label="Como coautor" value={num(l.coauthored)} />
         <Stat label="Leyes" value={num(l.laws)} note="como autor o coautor" />
-        <Stat label="Medidas aprobadas" value={pct(l.passed, l.total)} note={`${num(l.passed)} de ${num(l.total)}`} />
+        <Stat label="Medidas aprobadas" value={pct(l.passed, l.total)} note={`${num(l.passed)} de ${num(l.total)} · incluye resoluciones de un cuerpo`} />
         <Stat label="Colaboradores" value={num(l.n_collaborators)} note={`${pct(l.cross_party, l.collab_total)} de co-firmas con otros partidos`} />
       </div>
 
       <VotingSection l={l} peers={peers} />
+
+      <DistrictSection l={l} />
 
       <h2 className="pt-2 text-xl font-semibold tracking-tight">Sus medidas</h2>
       <div className="grid gap-6 lg:grid-cols-2">
@@ -72,7 +75,7 @@ export default async function Page({ params }: PageProps<"/legisladores/[slug]">
           <BarList rows={Object.entries(l.actions).slice(0, 8).map(([label, value]) => ({ label, value, href: `/medidas?leg=${l.lid}&action=${encodeURIComponent(label)}` }))} />
         </Card>
         <Card title="Con quién colabora más" sub="Medidas firmadas en conjunto">
-          <BarList rows={collabs.slice(0, 10).map(({ c, L }) => ({ label: `${L.name} (${L.party})`, value: c.count, href: `/legisladores/${L.slug}`, color: partyColor(L.party) }))} />
+          <BarList rows={collabs.slice(0, 10).map(({ c, L }) => ({ label: `${L.name} (${L.party})`, value: c.count, href: `/legisladores/${L.slug}`, color: NEUTRAL }))} />
         </Card>
       </div>
 

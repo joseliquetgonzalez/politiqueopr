@@ -32,7 +32,7 @@ export function BarList({ rows, max, unit = "", subLabel }: { rows: BarRow[]; ma
           r.label
         );
         return (
-          <li key={r.label} className="group grid grid-cols-[minmax(0,13rem)_1fr] items-center gap-3 text-sm" title={r.note}>
+          <li key={r.label} className="group grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-2 text-sm sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-3" title={r.note}>
             <span className="truncate text-zinc-700">{label}</span>
             <span className="flex items-center gap-2">
               <span className="relative h-3.5 flex-1">
@@ -48,7 +48,7 @@ export function BarList({ rows, max, unit = "", subLabel }: { rows: BarRow[]; ma
                   />
                 )}
               </span>
-              <span className="w-24 shrink-0 text-right tabular-nums text-zinc-600">
+              <span className="w-16 shrink-0 text-right tabular-nums text-zinc-600 sm:w-24">
                 {num(r.value)}
                 {unit}
                 {r.sub != null && <span className="text-zinc-400"> · {num(r.sub)}</span>}

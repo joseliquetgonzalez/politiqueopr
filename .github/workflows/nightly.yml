@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350   # first run (no cache) OCRs ~4,000 vote sheets; nightly runs take minutes
     env:
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
