@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import tempfile
+import time
 import unicodedata
 import urllib.parse
 from collections import Counter
@@ -37,6 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PDF_DIR = DATA / "votes_pdf"
 OUT = DATA / "votes.json"
+# Results already extracted elsewhere (committed), so a run with an empty cache does not redo ~4,000 OCRs.
+SEED = ROOT / "scraper" / "seed" / "votes.json"
 HEADERS = {"User-Agent": "politiqueo-civic-tracker/0.1 (open legislative data project)"}
 
 VOTE_PATTERNS = [
@@ -304,14 +307,17 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", help="regex on measure ref: reprocess only these (e.g. '^NM')")
     ap.add_argument("--retry", action="store_true", help="only reprocess previously failed sheets")
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop early (keeping progress) after this many minutes")
     a = ap.parse_args()
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     legislators = json.loads((ROOT / "web" / "data" / "legislators.json").read_text())
     roster = Roster(legislators)
     jobs = jobs_from_measures()
     prev = {}
+    if SEED.exists():
+        prev = {(r["mid"], r["url"]): r for r in json.loads(SEED.read_text())}
     if OUT.exists():
-        prev = {(r["mid"], r["url"]): r for r in json.loads(OUT.read_text())}
+        prev.update({(r["mid"], r["url"]): r for r in json.loads(OUT.read_text())})
     if a.only:
         prev = {k: v for k, v in prev.items() if not re.search(a.only, v["ref"])}
     # new sheets, plus failed downloads; previously unvalidated sheets only with --retry
@@ -322,8 +328,13 @@ def main():
     print(f"{len(jobs)} vote sheets; processing {len(todo)}")
     results = dict(prev)
     done = 0
+    t0 = time.monotonic()
     with cf.ProcessPoolExecutor(4) as ex:
         for r in ex.map(partial(process, roster=roster), todo, chunksize=4):
+            if a.max_minutes and time.monotonic() - t0 > a.max_minutes * 60:
+                print(f"  time budget reached after {done}/{len(todo)}; the rest continue next run")
+                ex.shutdown(wait=False, cancel_futures=True)
+                break
             results[(r["mid"], r["url"])] = r
             done += 1
             if done % 100 == 0:

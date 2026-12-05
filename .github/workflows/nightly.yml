@@ -55,7 +55,7 @@ jobs:
         run: python scraper/build.py
 
       - name: Extract individual votes
-        run: python scraper/votes.py
+        run: python scraper/votes.py --max-minutes 150
 
       - name: Build datasets
         run: python scraper/build.py
