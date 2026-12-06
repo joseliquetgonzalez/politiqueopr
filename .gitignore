@@ -12,3 +12,5 @@ __pycache__/
 web/public/datos/
 web/public/feeds/
 data/terms/
+web/public/contratos/
+data/contracts/

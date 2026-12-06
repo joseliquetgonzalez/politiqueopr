@@ -51,6 +51,13 @@ jobs:
           python scraper/sutra.py fetch --refresh-days 30
           python scraper/sutra.py parse
 
+      # Government contracts from the Contralor's Registro de Contratos (months already cached are skipped;
+      # the last two are refreshed). A registry outage must not block the legislative update.
+      - name: Fetch government contracts
+        continue-on-error: true
+        timeout-minutes: 60
+        run: python scraper/contracts.py fetch 2025-01 2028-12
+
       - name: Build datasets (pass 1, provides the roster for vote matching)
         run: python scraper/build.py
 

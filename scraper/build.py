@@ -292,6 +292,8 @@ def main():
     committees.apply(measures, stats)
     import terms
     terms.apply(measures, stats)
+    import contracts_build
+    contracts_build.apply(stats)
     import export
     export.apply(measures, list(leg.values()), stats)
     import feeds

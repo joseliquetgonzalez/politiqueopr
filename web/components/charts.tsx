@@ -17,7 +17,7 @@ function Tip({ x, y, children }: { x: string | number; y: number; children: Reac
 }
 
 /* ---------- horizontal bar list ---------- */
-export type BarRow = { label: string; value: number; href?: string; color?: string; note?: string; sub?: number };
+export type BarRow = { label: string; value: number; href?: string; color?: string; note?: string; sub?: number; display?: string };
 
 export function BarList({ rows, max, unit = "", subLabel }: { rows: BarRow[]; max?: number; unit?: string; subLabel?: string }) {
   const m = max ?? Math.max(1, ...rows.map((r) => r.value));
@@ -49,8 +49,7 @@ export function BarList({ rows, max, unit = "", subLabel }: { rows: BarRow[]; ma
                 )}
               </span>
               <span className="w-16 shrink-0 text-right tabular-nums text-zinc-600 sm:w-24">
-                {num(r.value)}
-                {unit}
+                {r.display ?? <>{num(r.value)}{unit}</>}
                 {r.sub != null && <span className="text-zinc-400"> · {num(r.sub)}</span>}
               </span>
             </span>
@@ -63,12 +62,12 @@ export function BarList({ rows, max, unit = "", subLabel }: { rows: BarRow[]; ma
 
 /* ---------- monthly columns (single series) ---------- */
 export function MonthColumns({
-  data, color = "#257de0", height = 160, label,
-}: { data: { month: string; value: number }[]; color?: string; height?: number; label: string }) {
+  data, color = "#257de0", height = 160, label, padLeft = 34,
+}: { data: { month: string; value: number }[]; color?: string; height?: number; label: string; padLeft?: number }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...data.map((d) => d.value));
   const nice = niceMax(max);
-  const W = 640, H = height, padL = 34, padB = 22, padT = 8;
+  const W = 640, H = height, padL = padLeft, padB = 22, padT = 8;
   const bw = (W - padL) / data.length;
   const barW = Math.min(18, bw - 2);
   const y = (v: number) => padT + (H - padT - padB) * (1 - v / nice);

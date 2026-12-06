@@ -159,6 +159,33 @@ export default function Page() {
         </p>
       </section>
 
+      <section id="contratos" className="scroll-mt-20">
+        <h2 className="mb-2 text-xl font-semibold">Contratos</h2>
+        <p>
+          Los contratos vienen del Registro de Contratos de la Oficina de la Contralora (consultacontratos.ocpr.gov.pr), donde
+          toda entidad pública tiene que registrarlos. Se descargan cada noche, por mes de otorgamiento, desde el 1 de enero de
+          2025. La cuantía es la que la entidad registró como &ldquo;cuantía por pagar&rdquo;: el máximo durante toda la
+          vigencia, no lo que ya se pagó. En algunos contratos el dinero fluye hacia el gobierno (por ejemplo, cuando una
+          agencia arrienda un edificio suyo a una compañía); el campo del Registro para &ldquo;cuantía a recibir&rdquo; viene
+          vacío, así que esos contratos no se pueden separar automáticamente. Los contratos rescindidos se cuentan aparte. Las enmiendas no se suman todavía: se
+          indica cuáles contratos las tienen. Un contrato &ldquo;firmado tarde&rdquo; es uno otorgado más de 30 días después de
+          la fecha en que, según el propio registro, comenzó su vigencia. El registro no publica un identificador de cada
+          contratista, así que se agrupan por nombre, sin distinguir mayúsculas, acentos ni puntuación: dos personas o
+          compañías con exactamente el mismo nombre aparecerían juntas, y una misma compañía escrita de forma distinta
+          aparecería separada. Cuando un contrato tiene varios contratistas, la cuantía completa aparece en la página de cada
+          uno (los totales generales cuentan cada contrato una sola vez). La Contralora indica que la exactitud de cada
+          registro es responsabilidad de la entidad que lo entró.
+        </p>
+        <p className="mt-2">
+          <b>Errores de registro.</b> Cuando comparamos una cuantía con el documento firmado y no coincide, usamos la del
+          documento, lo indicamos en el contrato y dejamos constancia en un archivo público de correcciones (con la página del
+          documento). Por ejemplo, el Registro inscribió un contrato del Departamento de la Familia por $4,000,000,000; el
+          documento dice $4,000,000.00. Una cuantía se marca como <b>atípica</b> si es de $100 millones o más y al menos 10,000
+          veces la mediana de los contratos de la misma entidad para el mismo servicio (o de toda la entidad, si hay menos de
+          cinco). Las atípicas no se eliminan ni se cambian: se marcan para que se verifiquen.
+        </p>
+      </section>
+
       <section id="presupuesto" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Presupuesto</h2>
         <p>

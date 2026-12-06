@@ -20,6 +20,7 @@ const NAV = [
   ["/comisiones", "Comisiones"],
   ["/leyes", "Leyes en revisión"],
   ["/presupuesto", "Presupuesto"],
+  ["/contratos", "Contratos"],
   ["/cuatrienios", "Cuatrienios"],
   ["/municipios", "Municipios"],
   ["/temas", "Temas"],

@@ -135,6 +135,24 @@ export function legislatorBySlug(slug: string) {
 }
 
 export const budget = () => load<BudgetYear[]>("budget.json");
+export type ContractAgency = {
+  slug: string; name: string; n: number; total: number; contractors: number; top1_share: number | null; top5_share: number | null;
+  retro: number; retro_amt: number; median_late: number | null; amended: number;
+  top: { slug: string; name: string; amt: number; n: number }[]; cats: [string, number][];
+  largest: import("./contracts").Brief[]; retro_list: import("./contracts").Brief[]; by_month: Record<string, number>;
+};
+export type Contracts = {
+  source: string; from: string; to: string; n: number; n_live: number; cancelled: number; total: number;
+  contractors: number; entities: number; zero_amount: number; amended: number; no_doc: number;
+  retro: { n: number; amt: number; days: number; share: number; median_days: number | null; largest: import("./contracts").Brief[] };
+  by_month: { m: string; n: number; amt: number }[]; by_cat: [string, number][];
+  largest: import("./contracts").Brief[];
+  atypical: import("./contracts").Brief[]; corrections: import("./contracts").Brief[];
+  top_contractors: { slug: string; name: string; n: number; amt: number; ents: number; shared: number }[];
+  most_agencies: { slug: string; name: string; ents: number; amt: number }[];
+  agencies: ContractAgency[];
+};
+export const contracts = () => load<Contracts>("contracts.json");
 export type Committee = {
   slug: string; name: string; chamber: string; referred: number; measures: number;
   reported: number; unfavorable: number; relieved: number; open: number; no_report: number;
