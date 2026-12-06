@@ -7,6 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || "https://politiqueopr.com"),
   title: { default: "Politiqueo — Medidas legislativas de Puerto Rico", template: "%s · Politiqueo" },
   description:
     "Seguimiento independiente y basado en datos oficiales de todas las medidas legislativas radicadas en la Asamblea Legislativa de Puerto Rico.",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 
 const NAV = [
   ["/", "Resumen"],
+  ["/como-funciona", "Cómo funciona"],
   ["/medidas", "Medidas"],
   ["/legisladores", "Legisladores"],
   ["/votaciones", "Votaciones"],

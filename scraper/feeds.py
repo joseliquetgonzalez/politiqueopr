@@ -13,7 +13,7 @@ import enrich
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "public" / "feeds"
-SITE = os.environ.get("SITE_URL", "https://politiqueo.pages.dev").rstrip("/")
+SITE = os.environ.get("SITE_URL", "https://politiqueopr.com").rstrip("/")
 N = 40
 # minor bookkeeping steps are left out so a feed stays readable
 SKIP = re.compile(r"^(Aparece en Primera Lectura|Remitido a|En el Calendario|Entirillado|Reunión Ejecutiva|Se dispone que sea enrolado|"

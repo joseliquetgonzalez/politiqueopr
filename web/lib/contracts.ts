@@ -17,8 +17,12 @@ export const usdShort = (n: number) =>
   : n >= 1e3 ? `$${Math.round(n / 1e3).toLocaleString("es-PR")}K` : `$${Math.round(n)}`;
 /** Compact contract row in the shard files (see contracts_build.py):
  * id, number, entity index, granted, from, to, amount, category index, service, doc, cancelled, amended, days late, n contractors,
- * atypical ratio (0 if not), amount as registered when corrected (0 if not) */
-export type CRow = [number, string, number, string, string | null, string | null, number, number, string, string | null, string | null, number, number, number, number, number];
+ * atypical ratio (0 if not), amount as registered when corrected (0 if not), net change from amendments, amendments */
+export type CRow = [number, string, number, string, string | null, string | null, number, number, string, string | null, string | null, number, number, number, number, number, number, ARow[]];
+/** letter, id, granted, new end date, change in amount, doc, cancelled (1/0), days after the contract had ended (0 if not),
+ * atypical ratio, amount as registered when corrected */
+export type ARow = [string, number, string | null, string | null, number, string | null, number, number, number, number];
+export type Amendment = { l: string; id: number; grant: string | null; to: string | null; amt: number; doc: string | null; after: number; atyp: number; cancel?: boolean; fix?: number };
 export type Brief = {
   id: number; num: string; ent: string; who: string[]; slugs: string[]; grant: string; from: string | null; to: string | null;
   amt: number; cat: string; svc: string; doc: string | null; late: number; amend: boolean;
@@ -26,4 +30,12 @@ export type Brief = {
   atyp?: number;
   /** amount corrected against the contract document */
   fix?: { registered: number; source: string };
+  /** net change in amount registered by its amendments, and how many */
+  adds?: number; nam?: number;
+  /** the amendments themselves (contractor pages) */
+  ams?: Amendment[];
+  /** a single amendment this row is about (lists of amendments) */
+  am?: Amendment;
 };
+export const fromARow = (a: ARow): Amendment => ({ l: a[0], id: a[1], grant: a[2], to: a[3], amt: a[4], doc: a[5], cancel: !!a[6], after: a[7], atyp: a[8], fix: a[9] || undefined });
+export const signed = (n: number) => (n < 0 ? `−${usd(-n)}` : `+${usd(n)}`);

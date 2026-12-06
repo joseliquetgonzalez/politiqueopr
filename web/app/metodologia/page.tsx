@@ -167,8 +167,7 @@ export default function Page() {
           2025. La cuantía es la que la entidad registró como &ldquo;cuantía por pagar&rdquo;: el máximo durante toda la
           vigencia, no lo que ya se pagó. En algunos contratos el dinero fluye hacia el gobierno (por ejemplo, cuando una
           agencia arrienda un edificio suyo a una compañía); el campo del Registro para &ldquo;cuantía a recibir&rdquo; viene
-          vacío, así que esos contratos no se pueden separar automáticamente. Los contratos rescindidos se cuentan aparte. Las enmiendas no se suman todavía: se
-          indica cuáles contratos las tienen. Un contrato &ldquo;firmado tarde&rdquo; es uno otorgado más de 30 días después de
+          vacío, así que esos contratos no se pueden separar automáticamente. Los contratos rescindidos se cuentan aparte. Un contrato &ldquo;firmado tarde&rdquo; es uno otorgado más de 30 días después de
           la fecha en que, según el propio registro, comenzó su vigencia. El registro no publica un identificador de cada
           contratista, así que se agrupan por nombre, sin distinguir mayúsculas, acentos ni puntuación: dos personas o
           compañías con exactamente el mismo nombre aparecerían juntas, y una misma compañía escrita de forma distinta
@@ -183,6 +182,17 @@ export default function Page() {
           documento dice $4,000,000.00. Una cuantía se marca como <b>atípica</b> si es de $100 millones o más y al menos 10,000
           veces la mediana de los contratos de la misma entidad para el mismo servicio (o de toda la entidad, si hay menos de
           cinco). Las atípicas no se eliminan ni se cambian: se marcan para que se verifiquen.
+        </p>
+        <p className="mt-2">
+          <b>Enmiendas.</b> Cada enmienda se registra aparte, con su propia fecha, vigencia, documento y la cuantía que añade
+          (o resta); muchas son extensiones de tiempo sin cambio de dinero. Se consultan para todo contrato que el Registro marca
+          como enmendado, empezando por los de mayor cuantía, y se vuelven a consultar cada {45} días por si hay enmiendas nuevas.
+          El cambio neto es la suma de las enmiendas no rescindidas. Las cuantías generales del sitio siguen siendo las
+          originales; el efecto de las enmiendas se muestra aparte. Una enmienda está &ldquo;otorgada después de vencer&rdquo; si
+          su fecha de otorgamiento es más de 30 días posterior a la fecha de fin del contrato, contando las extensiones de
+          enmiendas anteriores. Limitaciones: solo se incluyen enmiendas a contratos otorgados desde 2025 (no las enmiendas
+          recientes a contratos más viejos), y alguna entidad podría registrar en una enmienda el total nuevo en lugar del
+          cambio: verifique el documento antes de sacar conclusiones.
         </p>
       </section>
 

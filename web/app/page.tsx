@@ -50,6 +50,32 @@ export default function Home() {
         Datos actualizados al {fmtDate(st.updated)}.
       </PageHeader>
 
+      <section className="rounded-xl border border-zinc-200 bg-white p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold tracking-tight">Así se hace una ley</h2>
+          <Link href="/como-funciona" className="text-sm text-zinc-600 underline">Cómo funciona la Legislatura →</Link>
+        </div>
+        <p className="mt-1 text-sm text-zinc-500">
+          51 representantes y 27 senadores. Cada proyecto debe pasar por ambos cuerpos y la firma del Ejecutivo. Cifras de este cuatrienio.
+        </p>
+        <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Se radica", f.filed, "proyectos"],
+            ["Comisión lo estudia", f.reported, "con informe"],
+            ["Un cuerpo lo aprueba", f.passedOne, "aprobados"],
+            ["El otro cuerpo también", f.passedBoth, "en ambos"],
+            ["Ejecutivo firma o veta", f.vetoed, "vetados"],
+            ["Es ley", f.law, "leyes"],
+          ].map(([label, n, unit], i) => (
+            <li key={label as string} className={`rounded-lg p-3 ${i === 5 ? "bg-green-50" : "bg-zinc-50"}`}>
+              <div className="text-xs text-zinc-500">{i + 1}. {label}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums">{num(n as number)}</div>
+              <div className="text-xs text-zinc-500">{unit}</div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat how="tipos" label="Medidas radicadas" value={num(st.total)} note={Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${num(n)} ${g.toLowerCase()}`).slice(0, 3).join(" · ")} />
         <Stat label="Proyectos de ley" value={num(bills.length)} note={`${num(st.codes.PC ?? 0)} Cámara · ${num(st.codes.PS ?? 0)} Senado`} />

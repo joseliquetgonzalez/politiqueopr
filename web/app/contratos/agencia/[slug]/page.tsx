@@ -5,7 +5,7 @@ import { Card, PageHeader, Stat } from "@/components/ui";
 import { BarList } from "@/components/charts";
 import { ContractList } from "@/components/contract-list";
 import { num, NEUTRAL } from "@/lib/labels";
-import { usd, usdShort } from "@/lib/contracts";
+import { signed, usd, usdShort } from "@/lib/contracts";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -38,9 +38,15 @@ export default async function Page({ params }: PageProps<"/contratos/agencia/[sl
         {line ? (
           <Stat how="presupuesto" label={`Presupuesto ${y!.label} (Fondo General)`} value={usd(line.total)} note={<Link href={`/presupuesto#af${y!.fy}`} className="underline">ver presupuesto</Link>} />
         ) : (
-          <Stat label="Con enmiendas" value={num(a.amended)} note="contratos que luego se enmendaron" />
+          <Stat how="contratos" label="Con enmiendas" value={num(a.amended)} note={a.adds ? `${signed(a.adds)} en enmiendas revisadas` : "contratos que luego se enmendaron"} />
         )}
       </div>
+      {a.amended > 0 && (
+        <p className="text-sm text-zinc-600">
+          {num(a.amended)} contratos se enmendaron después de firmarse{a.adds ? <>; sus enmiendas revisadas suman {signed(a.adds)}</> : null}.
+          {a.after_expiry > 0 && <> {num(a.after_expiry)} enmiendas se otorgaron más de 30 días después de que el contrato había vencido.</>}
+        </p>
+      )}
       {line && (
         <p className="text-xs text-zinc-500">
           Los contratos pueden pagarse con fondos federales o especiales, no solo con el Fondo General, y suelen cubrir varios
@@ -63,6 +69,11 @@ export default async function Page({ params }: PageProps<"/contratos/agencia/[sl
           {a.retro_list.length ? <ContractList items={a.retro_list} showEnt={false} /> : <p className="text-sm text-zinc-500">Ninguno.</p>}
         </Card>
       </div>
+      {a.grew.length > 0 && (
+        <Card title="Contratos que más crecieron con enmiendas" sub="Aumento neto registrado en sus enmiendas">
+          <ContractList items={a.grew} showEnt={false} />
+        </Card>
+      )}
     </div>
   );
 }

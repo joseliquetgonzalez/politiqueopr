@@ -138,6 +138,7 @@ export const budget = () => load<BudgetYear[]>("budget.json");
 export type ContractAgency = {
   slug: string; name: string; n: number; total: number; contractors: number; top1_share: number | null; top5_share: number | null;
   retro: number; retro_amt: number; median_late: number | null; amended: number;
+  adds: number; grew: import("./contracts").Brief[]; after_expiry: number;
   top: { slug: string; name: string; amt: number; n: number }[]; cats: [string, number][];
   largest: import("./contracts").Brief[]; retro_list: import("./contracts").Brief[]; by_month: Record<string, number>;
 };
@@ -151,6 +152,13 @@ export type Contracts = {
   top_contractors: { slug: string; name: string; n: number; amt: number; ents: number; shared: number }[];
   most_agencies: { slug: string; name: string; ents: number; amt: number }[];
   agencies: ContractAgency[];
+  amendments: {
+    marked: number; fetched: number; n: number; adds: number; increased: number; decreased: number; no_change: number;
+    orig_of_grew: number; adds_of_grew: number; from_zero: number;
+    grew: import("./contracts").Brief[]; grew_ratio: import("./contracts").Brief[];
+    after_expiry: { n: number; contracts: number; days: number; amt: number; median_days: number | null; largest: import("./contracts").Brief[] };
+    atypical: import("./contracts").Brief[];
+  };
 };
 export const contracts = () => load<Contracts>("contracts.json");
 export type Committee = {

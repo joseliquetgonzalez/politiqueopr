@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { shardOf, usd, usdShort, type Brief, type CRow } from "@/lib/contracts";
+import { fromARow, shardOf, signed, usd, usdShort, type Brief, type CRow } from "@/lib/contracts";
 import { ContractItem } from "@/components/contract-list";
 
 type Shard = { ents: string[]; cats: string[]; by: Record<string, { name: string; aka: string[]; c: CRow[] }> };
@@ -23,6 +23,7 @@ export default function ContractorView() {
     id: r[0], num: r[1], ent: data.ents[r[2]], grant: r[3], from: r[4], to: r[5], amt: r[6], cat: data.cats[r[7]], svc: r[8],
     doc: r[9], amend: !!r[11], late: r[12], who: [], slugs: [], atyp: r[14] || undefined,
     fix: r[15] ? { registered: r[15], source: "Corregida al comparar con el documento del contrato (ver metodología)." } : undefined,
+    adds: r[16] ?? 0, nam: r[17]?.length ?? 0, ams: (r[17] ?? []).map(fromARow),
   })) : []), [p, data]);
   if (!slug) return <p className="text-zinc-600">Busque un contratista en la página de <Link href="/contratos" className="underline">contratos</Link>.</p>;
   if (err || (data && !p)) return <p className="text-zinc-600">No encontramos ese contratista. <Link href="/contratos" className="underline">Volver a contratos</Link>.</p>;
@@ -30,6 +31,7 @@ export default function ContractorView() {
 
   const live = p.c.filter((r) => !r[10]);
   const total = live.reduce((s, r) => s + r[6], 0);
+  const adds = live.reduce((s, r) => s + (r[16] ?? 0), 0);
   const byEnt = new Map<string, { n: number; amt: number }>();
   for (const r of live) {
     const e = data!.ents[r[2]];
@@ -41,7 +43,7 @@ export default function ContractorView() {
   const late = live.filter((r) => r[12] > 30).length;
   const shared = live.filter((r) => r[13] > 1).length;
   const sharedAmt = live.filter((r) => r[13] > 1).reduce((s, r) => s + r[6], 0);
-  const sorted = [...rows].sort((a, b) => (sort === "amt" ? b.amt - a.amt : b.grant.localeCompare(a.grant)));
+  const sorted = [...rows].sort((a, b) => (sort === "amt" ? b.amt + (b.adds ?? 0) - a.amt - (a.adds ?? 0) : b.grant.localeCompare(a.grant)));
   const years = [...new Set(live.map((r) => r[3].slice(0, 4)))].sort();
 
   return (
@@ -55,7 +57,7 @@ export default function ContractorView() {
         <Box label="Cuantía registrada" value={usd(total)} note={`${live.length} contratos${p.c.length > live.length ? ` · ${p.c.length - live.length} rescindidos aparte` : ""}${sharedAmt ? ` · ${usd(sharedAmt)} en contratos compartidos con otros contratistas` : ""}`} />
         <Box label="Entidades que lo contrataron" value={String(ents.length)} note={years.length ? `contratos de ${years.join(", ")}` : undefined} />
         <Box label="Firmados tarde" value={String(late)} note="más de 30 días después de comenzar" />
-        <Box label="Con enmiendas" value={String(live.filter((r) => r[11]).length)} note={shared ? `${shared} contratos compartidos con otros contratistas` : undefined} />
+        <Box label="Con enmiendas" value={String(live.filter((r) => r[11]).length)} note={[adds ? `${signed(adds)} en enmiendas → ${usd(total + adds)} en total` : "", shared ? `${shared} contratos compartidos con otros contratistas` : ""].filter(Boolean).join(" · ") || undefined} />
       </div>
 
       <section className="rounded-xl border border-zinc-200 bg-white p-5">

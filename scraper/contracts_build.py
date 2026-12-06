@@ -29,6 +29,8 @@ DOC = "https://consultacontratos.ocpr.gov.pr/contract/downloaddocument?code="
 RETRO_DAYS = 30  # signed more than a month after the contract period began
 CORRECTIONS = ROOT / "scraper" / "static" / "contract_corrections.json"  # amounts verified against the contract document
 ATYP_RATIO, ATYP_MIN = 10_000, 100e6  # label (never drop) amounts this many times the typical comparable contract
+AMEND = RAW / "amendments.json"
+AMEND_SEED = ROOT / "scraper" / "seed" / "amendments.json"
 
 # the registry returns some category names in English; use the Spanish name the registry also uses
 EN = {
@@ -91,9 +93,35 @@ def shard(s):
     return h % SHARDS
 
 
+def load_amendments():
+    have = json.loads(AMEND_SEED.read_text()) if AMEND_SEED.exists() else {}
+    if AMEND.exists():
+        have.update(json.loads(AMEND.read_text()))
+    return have
+
+
+def amendments(r, raw, fixes):
+    """A contract's amendments in order, each with the change in amount it registered and, when it was
+    signed more than RETRO_DAYS after the contract (as last extended) had already ended, how many days after."""
+    out, end = [], r["to"]
+    for a in sorted(raw, key=lambda a: (day(a["grant"]) or "", len(a["l"] or ""), a["l"] or "")):
+        g, to = day(a["grant"]), day(a["to"])
+        x = {"l": a["l"] or "?", "id": a["id"], "grant": g, "to": to, "amt": float(a["amt"] or 0), "doc": a["doc"],
+             "cancel": day(a["cancel"]), "after": 0, "atyp": 0}
+        fx = fixes.get(str(a["id"]))
+        if fx:
+            x["fix"], x["amt"] = x["amt"], float(fx["amount"])
+        if g and end and (datetime.fromisoformat(g) - datetime.fromisoformat(end)).days > RETRO_DAYS:
+            x["after"] = (datetime.fromisoformat(g) - datetime.fromisoformat(end)).days
+        if to and not x["cancel"] and (not end or to > end):
+            end = to
+        out.append(x)
+    return out
+
+
 def load():
     rows, seen = [], set()
-    for f in sorted(glob.glob(str(RAW / "*.json"))):
+    for f in sorted(glob.glob(str(RAW / "20*.json"))):
         for r in json.loads(Path(f).read_text()):
             if r["ContractId"] in seen:
                 continue
@@ -108,6 +136,7 @@ def apply(stats, term_start="2025-01-01"):
         print("contracts: no data")
         return None
     fixes = json.loads(CORRECTIONS.read_text()) if CORRECTIONS.exists() else {}
+    am_raw = load_amendments()
     rows = []
     for r in raw:
         g = day(r["DateOfGrant"])
@@ -126,6 +155,10 @@ def apply(stats, term_start="2025-01-01"):
         if fx:
             rows[-1]["fix"] = {"registered": rows[-1]["amt"], "source": fx["source"]}
             rows[-1]["amt"] = float(fx["amount"])
+        ak = f'{r["EntityId"]}|{r["ContractNumber"]}'
+        rows[-1]["am_ok"] = not r["HasAmendments"] or ak in am_raw
+        rows[-1]["am"] = amendments(rows[-1], am_raw[ak]["a"], fixes) if r["HasAmendments"] and ak in am_raw else []
+        rows[-1]["adds"] = sum(a["amt"] for a in rows[-1]["am"] if not a["cancel"])
 
     # atypical: far above the typical contract of the same entity and service (or of the entity, if few)
     grp, ent_amts = defaultdict(list), defaultdict(list)
@@ -138,6 +171,8 @@ def apply(stats, term_start="2025-01-01"):
     for r in rows:
         base = med.get((r["ent"], r["svc"])) or emed.get(r["ent"])
         r["atyp"] = round(r["amt"] / base) if base and r["amt"] >= ATYP_MIN and r["amt"] >= ATYP_RATIO * base else 0
+        for a in r["am"]:
+            a["atyp"] = round(a["amt"] / base) if base and a["amt"] >= ATYP_MIN and a["amt"] >= ATYP_RATIO * base else 0
 
     # ---- contractors
     disp = defaultdict(Counter)
@@ -168,14 +203,16 @@ def apply(stats, term_start="2025-01-01"):
     index, shards = [], defaultdict(dict)
     for k, rs in by_c.items():
         s = slugs[k]
-        total = sum(r["amt"] for r in rs)
+        total = sum(r["amt"] for r in rs if not r["cancel"])  # rescinded contracts are listed, not counted
         shared = sum(r["amt"] for r in rs if len(r["keys"]) > 1 and not r["cancel"])
         index.append([s, disp[k].most_common(1)[0][0], len(rs), round(total), len({r["ent"] for r in rs}), round(shared)])
         shards[shard(s)][s] = {
             "name": disp[k].most_common(1)[0][0], "aka": [n for n, _ in disp[k].most_common()[1:4]],
             "c": [[r["id"], r["num"], eidx[r["ent"]], r["grant"], r["from"], r["to"], r["amt"], cidx[r["cat"]], r["svc"],
                    r["doc"], r["cancel"], int(r["amend"]), r["late"], len(r["keys"]), r["atyp"],
-                   r["fix"]["registered"] if r.get("fix") else 0] for r in sorted(rs, key=lambda r: r["grant"], reverse=True)],
+                   r["fix"]["registered"] if r.get("fix") else 0, r["adds"],
+                   [[a["l"], a["id"], a["grant"], a["to"], a["amt"], a["doc"], 1 if a["cancel"] else 0, a["after"], a["atyp"],
+                     a.get("fix", 0)] for a in r["am"]]] for r in sorted(rs, key=lambda r: r["grant"], reverse=True)],
         }
     index.sort(key=lambda x: -x[3])
     (PUB / "index.json").write_text(json.dumps({"ents": ents, "cats": cats, "rows": index}, ensure_ascii=False, separators=(",", ":")))
@@ -198,7 +235,12 @@ def apply(stats, term_start="2025-01-01"):
         return {"id": r["id"], "num": r["num"], "ent": r["ent"], "who": r["who"], "slugs": [slugs[k] for k in r["keys"]],
                 "grant": r["grant"], "from": r["from"], "to": r["to"], "amt": r["amt"], "cat": r["cat"], "svc": r["svc"],
                 "doc": r["doc"], "late": r["late"], "amend": r["amend"], "atyp": r["atyp"],
+                "adds": r["adds"], "nam": len(r["am"]),
                 **({"fix": r["fix"]} if r.get("fix") else {})}
+
+    def am_brief(r, a):
+        return {**brief(r), "am": {"l": a["l"], "id": a["id"], "grant": a["grant"], "to": a["to"], "amt": a["amt"],
+                                   "doc": a["doc"], "after": a["after"], "atyp": a["atyp"]}}
 
     retro = [r for r in live if r["late"] > RETRO_DAYS and r["amt"] > 0]
     ent_out = []
@@ -219,6 +261,9 @@ def apply(stats, term_start="2025-01-01"):
             "retro": sum(1 for r in rs if r["late"] > RETRO_DAYS), "retro_amt": round(sum(r["amt"] for r in rs if r["late"] > RETRO_DAYS)),
             "median_late": round(median([r["late"] for r in rs if r["late"] > RETRO_DAYS])) if any(r["late"] > RETRO_DAYS for r in rs) else None,
             "amended": sum(r["amend"] for r in rs),
+            "adds": round(sum(r["adds"] for r in rs)),
+            "grew": [brief(r) for r in sorted((r for r in rs if r["adds"] > 0), key=lambda r: -r["adds"])[:10]],
+            "after_expiry": sum(1 for r in rs for a in r["am"] if a["after"] and not a["cancel"]),
             "top": [{"slug": slugs[k], "name": disp[k].most_common(1)[0][0], "amt": round(v),
                      "n": sum(1 for r in rs if k in r["keys"])} for k, v in top],
             "cats": [[c, round(v)] for c, v in Counter({c: sum(r["amt"] for r in rs if r["cat"] == c) for c in {r["cat"] for r in rs}}).most_common(8)],
@@ -247,11 +292,35 @@ def apply(stats, term_start="2025-01-01"):
         "agencies": ent_out,
         "atypical": [brief(r) for r in sorted((r for r in live if r["atyp"]), key=lambda r: -r["amt"])],
         "corrections": [brief(r) for r in live if r.get("fix")],
+        "amendments": amend_summary(live, am_brief, brief),
     }
     (WEB / "contracts.json").write_text(json.dumps(out, ensure_ascii=False))
     stats["contracts"] = {k: out[k] for k in ("from", "to", "n_live", "total", "contractors", "entities")}
     print(f"contracts: {len(rows)} contracts, {len(by_c)} contractors, {len(by_e)} agencies, ${total/1e9:.2f}B")
     return out
+
+
+def amend_summary(live, am_brief, brief):
+    marked = [r for r in live if r["amend"]]
+    got = [r for r in marked if r["am_ok"]]
+    ams = [(r, a) for r in got for a in r["am"] if not a["cancel"]]
+    after = [(r, a) for r, a in ams if a["after"]]
+    grew = [r for r in got if r["adds"] > 0]
+    ratio = [r for r in grew if r["amt"] > 0 and r["adds"] >= 1e6]
+    return {
+        "marked": len(marked), "fetched": len(got), "n": len(ams), "adds": round(sum(r["adds"] for r in got)),
+        "increased": len(grew), "decreased": sum(1 for r in got if r["adds"] < 0),
+        "no_change": sum(1 for r in got if r["am"] and all(a["amt"] == 0 for a in r["am"])),
+        "orig_of_grew": round(sum(r["amt"] for r in grew)), "adds_of_grew": round(sum(r["adds"] for r in grew)),
+        "grew": [brief(r) for r in sorted(grew, key=lambda r: -r["adds"])[:30]],
+        "grew_ratio": [brief(r) for r in sorted(ratio, key=lambda r: -r["adds"] / r["amt"])[:20]],
+        "after_expiry": {"n": len(after), "contracts": len({r["id"] for r, _ in after}), "days": RETRO_DAYS,
+                         "amt": round(sum(a["amt"] for _, a in after)),
+                         "median_days": round(median([a["after"] for _, a in after])) if after else None,
+                         "largest": [am_brief(r, a) for r, a in sorted(after, key=lambda x: -x[1]["amt"])[:25]]},
+        "atypical": [am_brief(r, a) for r, a in ams if a["atyp"]],
+        "from_zero": sum(1 for r in grew if r["amt"] == 0),
+    }
 
 
 if __name__ == "__main__":

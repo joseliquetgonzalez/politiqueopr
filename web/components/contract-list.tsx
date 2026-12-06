@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DETAILS, DOC, usd, type Brief } from "@/lib/contracts";
+import { DETAILS, DOC, usd, signed, type Brief } from "@/lib/contracts";
 import { fmtDate } from "@/lib/labels";
 
 /** One contract per row, with links to the official record and the public (redacted) document. */
@@ -27,10 +27,41 @@ export function ContractItem({ c, showEnt = true, showWho = true }: { c: Brief; 
         {c.late > 30 && <span className="text-amber-700">Firmado {c.late} días después de comenzar</span>}
         {!!c.atyp && <Link href="/metodologia#contratos" className="text-amber-700 underline" title="Muy por encima de los contratos comparables de esta entidad. Puede ser correcto o un error al registrarlo: verifique el documento.">Cuantía atípica: {c.atyp.toLocaleString("es-PR")} veces la típica</Link>}
         {c.fix && <span className="text-amber-700" title={c.fix.source}>Cuantía corregida según el documento (el Registro dice {usd(c.fix.registered)})</span>}
-        {c.amend && <span>Tiene enmiendas</span>}
+        {c.amend && (c.nam ? (
+          <span className={c.adds ? "font-medium text-zinc-700" : ""}>
+            {c.nam} enmienda{c.nam === 1 ? "" : "s"}{c.adds ? `: ${signed(c.adds)} → ${usd(c.amt + c.adds)}` : " sin cambio de cuantía"}
+          </span>
+        ) : <span>Tiene enmiendas</span>)}
         <a href={`${DETAILS}${c.id}`} target="_blank" rel="noreferrer" className="underline">Registro {c.num} ↗</a>
         {c.doc && <a href={`${DOC}${c.doc}`} target="_blank" rel="noreferrer" className="underline">Documento ↗</a>}
       </div>
+      {c.am && (
+        <div className="mt-1 text-xs text-amber-800">
+          Enmienda {c.am.l} otorgada {c.am.grant ? fmtDate(c.am.grant) : "—"}, {c.am.after} días después de que el contrato había vencido
+          ({c.to ? fmtDate(c.to) : "—"}) · {c.am.amt ? signed(c.am.amt) : "sin cambio de cuantía"}
+          {c.am.to && <> · nueva vigencia hasta {fmtDate(c.am.to)}</>} ·{" "}
+          <a href={`${DETAILS}${c.am.id}`} target="_blank" rel="noreferrer" className="underline">Registro ↗</a>
+          {c.am.doc && <> · <a href={`${DOC}${c.am.doc}`} target="_blank" rel="noreferrer" className="underline">Documento ↗</a></>}
+        </div>
+      )}
+      {c.ams && c.ams.length > 0 && (
+        <details className="mt-1.5 text-xs">
+          <summary className="cursor-pointer text-zinc-600">Ver enmiendas</summary>
+          <ul className="mt-1 space-y-1 border-l-2 border-zinc-200 pl-3 text-zinc-600">
+            {c.ams.map((a) => (
+              <li key={a.id} className={a.cancel ? "line-through" : ""}>
+                <b>{a.l}</b> · {a.grant ? fmtDate(a.grant) : "—"} · {a.amt ? signed(a.amt) : "sin cambio de cuantía"}
+                {a.to && <> · vigencia hasta {fmtDate(a.to)}</>}
+                {a.after > 0 && <span className="text-amber-700"> · otorgada {a.after} días después de vencido el contrato</span>}
+                {a.atyp > 0 && <span className="text-amber-700"> · cuantía atípica</span>}
+                {a.fix && <span className="text-amber-700"> · corregida (el Registro dice {usd(a.fix)})</span>}
+                {" · "}<a href={`${DETAILS}${a.id}`} target="_blank" rel="noreferrer" className="underline">Registro ↗</a>
+                {a.doc && <> · <a href={`${DOC}${a.doc}`} target="_blank" rel="noreferrer" className="underline">Documento ↗</a></>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </li>
   );
 }

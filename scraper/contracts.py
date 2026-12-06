@@ -6,6 +6,7 @@ uses that endpoint, one month of grant dates at a time, one request at a time.
 
   python scraper/contracts.py fetch 2025-01 2026-12     # resumable; months already saved are skipped
                                                         # (the current and previous month are always refreshed)
+  python scraper/contracts.py amend 30                  # amendments of amended contracts, for up to 30 minutes
 
 Raw: data/contracts/<YYYY-MM>.json
 """
@@ -89,6 +90,67 @@ def fetch(a, b):
         print(f"{y}-{m:02d}: {len(rows)} of {total}", flush=True)
 
 
+AMEND = RAW / "amendments.json"
+SEED = ROOT / "scraper" / "seed" / "amendments.json"
+STALE_DAYS = 45
+
+
+def compact_amendment(a):
+    """Keep what the site uses. AmountToPay on an amendment is the change it makes (often 0 for a time
+    extension, sometimes negative), not the new total."""
+    return {"l": a["Amendment"], "id": a["ContractId"], "grant": a["DateOfGrant"], "from": a["EffectiveDateFrom"],
+            "to": a["EffectiveDateTo"], "amt": a["AmountToPay"], "doc": a["DocumentWithoutSocialSecurityId"],
+            "cancel": a["CancellationDate"]}
+
+
+def load_amendments():
+    have = json.loads(SEED.read_text()) if SEED.exists() else {}
+    if AMEND.exists():
+        have.update(json.loads(AMEND.read_text()))
+    return have
+
+
+def amend(max_minutes):
+    """Fetch the amendments of every contract the registry marks as amended: never-fetched contracts first
+    (largest first), then ones not checked in STALE_DAYS. Stops cleanly after max_minutes; rerun to continue."""
+    rows = [r for f in sorted(RAW.glob("20*.json")) for r in json.loads(f.read_text()) if r["HasAmendments"]]
+    have = load_amendments()
+    today = date.today()
+    key = lambda r: f'{r["EntityId"]}|{r["ContractNumber"]}'
+    new = sorted((r for r in rows if key(r) not in have), key=lambda r: -(r["AmountToPay"] or 0))
+    stale = sorted((r for r in rows if key(r) in have and (today - date.fromisoformat(have[key(r)]["t"])).days >= STALE_DAYS),
+                   key=lambda r: have[key(r)]["t"])
+    todo = new + stale
+    print(f"amendments: {len(rows)} amended contracts, {len(new)} new, {len(stale)} stale", flush=True)
+    reg, t0, done = Registry(), time.time(), 0
+    reg.refresh()
+    for r in todo:
+        if time.time() - t0 > max_minutes * 60:
+            break
+        body = json.dumps({"model": {"ContractNumber": r["ContractNumber"], "EntityId": r["EntityId"]}})
+        for i in range(4):
+            try:
+                x = reg.s.post(BASE + "contract/getamendments", data=body, timeout=60,
+                               headers={"Content-Type": "application/json; charset=utf-8", "__RequestVerificationToken": reg.token,
+                                        "X-Requested-With": "XMLHttpRequest"})
+                if x.status_code == 200:
+                    have[key(r)] = {"t": today.isoformat(), "a": [compact_amendment(a) for a in x.json()]}
+                    break
+            except (requests.RequestException, ValueError):
+                pass
+            time.sleep(5 * (i + 1))
+            reg.refresh()
+        done += 1
+        if done % 500 == 0:
+            AMEND.write_text(json.dumps(have, ensure_ascii=False))
+            print(f"  {done}/{len(todo)}", flush=True)
+        time.sleep(0.2)
+    AMEND.write_text(json.dumps(have, ensure_ascii=False))
+    print(f"amendments: fetched {done}, {len(todo) - done} left for the next run", flush=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "fetch":
         fetch(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "amend":
+        amend(float(sys.argv[2]) if len(sys.argv) > 2 else 30)

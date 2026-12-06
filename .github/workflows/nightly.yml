@@ -58,6 +58,12 @@ jobs:
         timeout-minutes: 60
         run: python scraper/contracts.py fetch 2025-01 2028-12
 
+      # Amendments of amended contracts: new ones first (largest first), then re-checks every 45 days. Resumes next night.
+      - name: Fetch contract amendments
+        continue-on-error: true
+        timeout-minutes: 50
+        run: python scraper/contracts.py amend 40
+
       - name: Build datasets (pass 1, provides the roster for vote matching)
         run: python scraper/build.py
 
