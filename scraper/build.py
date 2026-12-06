@@ -276,7 +276,7 @@ def main():
         "median_days_to_law": dtl[len(dtl) // 2] if dtl else None,
         "n_laws": status_counts["law"],
         "party_pairs": dict(party_pairs.most_common()),
-        "edges": sorted(edge_list, key=lambda e: -e["w"])[:400],
+        "edges": sorted(edge_list, key=lambda e: -e["w"]),  # all pairs: a top-N cut hides legislators with few measures
         "recent_laws": [m["id"] for m in sorted((m for m in measures if m["status"] == "law"), key=lambda m: m["last_action"]["date"], reverse=True)[:12]],
         "recent_activity": [m["id"] for m in latest[:25]],
         "parties": dict(Counter(L["party"] or "?" for L in leg.values() if not L["group"])),
@@ -286,6 +286,16 @@ def main():
     build_votes.apply(measures, leg, stats)
     import enrich
     names = enrich.apply(measures, leg, stats)["municipio_names"]
+    import budget
+    budget.apply(measures, stats)
+    import committees
+    committees.apply(measures, stats)
+    import terms
+    terms.apply(measures, stats)
+    import export
+    export.apply(measures, list(leg.values()), stats)
+    import feeds
+    feeds.apply(measures, list(leg.values()), stats)
     mu_idx = {n: i for i, n in enumerate(names)}
 
     index = [{

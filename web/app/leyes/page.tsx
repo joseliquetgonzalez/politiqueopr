@@ -21,7 +21,7 @@ export default function Page() {
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Leyes distintas citadas" value={num(s.distinct)} note="en los títulos de las medidas del cuatrienio" />
+        <Stat how="leyes" label="Leyes distintas citadas" value={num(s.distinct)} note="en los títulos de las medidas del cuatrienio" />
         <Stat label="Medidas que citan una ley" value={num(s.measures_citing)} note={`de ${num(st.total)} medidas`} />
         <Stat label="Concentradas en 10 leyes" value={`${(s.top10_share * 100).toFixed(0)}%`} note="de esas medidas citan alguna de las 10 leyes más citadas" />
         <Stat label="La más citada" value={`Ley ${top[0].key}`} note={`${top[0].name ?? ""} · ${num(top[0].n)} medidas`} />

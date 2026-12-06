@@ -13,7 +13,7 @@ export default function Page() {
         enlazado en su página.
       </PageHeader>
 
-      <section>
+      <section id="fuente" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Fuente</h2>
         <p>
           Todos los datos provienen de <a className="underline" href="https://sutra.oslpr.org">SUTRA</a>, el Sistema Único
@@ -29,7 +29,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section>
+      <section id="tipos" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Tipos de medida</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Proyectos de ley (PC, PS)</b>: crean, enmiendan o derogan leyes. Requieren aprobación de ambos cuerpos y la firma del Ejecutivo.</li>
@@ -44,7 +44,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section>
+      <section id="estados" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Estado de una medida</h2>
         <p>El estado se deriva del evento más avanzado registrado en SUTRA, en este orden de prioridad:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -64,7 +64,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="accion">
+      <section id="accion" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Tipo de acción</h2>
         <p>
           Los títulos oficiales en Puerto Rico siguen una fórmula (&ldquo;Para enmendar…&rdquo;, &ldquo;Para crear…&rdquo;,
@@ -74,7 +74,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="temas">
+      <section id="temas" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Temas</h2>
         <p>
           Cada medida recibe hasta tres temas según palabras clave en su título oficial y, con mayor peso, la comisión a la
@@ -85,7 +85,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section>
+      <section id="colaboracion" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Colaboración</h2>
         <p>
           Dos legisladores colaboran cuando aparecen como autores o coautores de la misma medida. La co-firma es un indicador
@@ -94,7 +94,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="votos">
+      <section id="votos" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Votos individuales</h2>
         <p>
           SUTRA registra los totales de cada votación (a favor, en contra, abstenidos, ausentes) y adjunta la hoja oficial
@@ -120,7 +120,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="leyes">
+      <section id="leyes" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Leyes que se están cambiando</h2>
         <p>
           Se identifican las leyes que cita cada título oficial, en sus dos formatos: &ldquo;Ley 60-2019&rdquo; y
@@ -132,7 +132,49 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="municipios">
+      <section id="comisiones" className="scroll-mt-20">
+        <h2 className="mb-2 text-xl font-semibold">Comisiones</h2>
+        <p>
+          Cada evento &ldquo;Referido a Comisión(es)&rdquo; en SUTRA abre un referido por cada comisión nombrada, en la cámara
+          donde está la medida en ese momento (las comisiones se separan por cámara aunque tengan el mismo nombre). El referido
+          se cierra con el primer evento posterior en esa cámara que nombra a esa comisión y es un informe que recomienda
+          aprobar, un informe final, un informe que no recomienda aprobar, o un relevo de la comisión. Los informes parciales
+          no cierran el referido. Si no hay cierre, el referido sigue &ldquo;esperando&rdquo; mientras la medida esté en
+          comisión en esa cámara; si la medida siguió su curso o terminó por otra vía, cuenta como &ldquo;sin informe
+          propio&rdquo;. El tiempo típico es la mediana de días entre referido e informe (a favor o en contra). Los
+          nombramientos se cuentan en el Senado.
+        </p>
+      </section>
+
+      <section id="cuatrienios" className="scroll-mt-20">
+        <h2 className="mb-2 text-xl font-semibold">Comparar cuatrienios</h2>
+        <p>
+          El cuatrienio anterior (2021-2024) se descargó completo de SUTRA una sola vez, con el mismo programa que el actual. Se
+          cuenta por la fecha de cada evento: una ley, cuando aparece el evento &ldquo;Ley N-AAAA&rdquo;; una resolución
+          conjunta, cuando aparece &ldquo;Res. Conj.&rdquo;; un veto, con el primer &ldquo;Veto Expreso&rdquo; o &ldquo;Veto de
+          Bolsillo&rdquo;. La comparación usa el mismo día del cuatrienio (día 1 = 1 de enero del primer año). Los temas se
+          asignan con las mismas reglas en ambos cuatrienios, pero algunas comisiones cambiaron de nombre, lo que puede mover
+          un poco la clasificación. De 2021-2024 faltan en SUTRA 66 resoluciones de la Cámara (RC) y una RCC; todos los
+          demás tipos están completos.
+        </p>
+      </section>
+
+      <section id="presupuesto" className="scroll-mt-20">
+        <h2 className="mb-2 text-xl font-semibold">Presupuesto</h2>
+        <p>
+          Se identifican las resoluciones conjuntas que asignan el Fondo General para los &ldquo;gastos ordinarios de
+          funcionamiento&rdquo; del gobierno de un año fiscal, y las que luego enmiendan ese presupuesto. Los votos, la firma y
+          el veto de línea salen de los eventos de cada medida en SUTRA. El desglose por sector y agencia se lee de la
+          resolución firmada (si el PDF tiene texto) o, si es una imagen escaneada, del texto enrolado que aprobaron ambas
+          cámaras; en ese caso no refleja el veto de línea. Se usan las líneas &ldquo;Total&rdquo; de cada agencia, y cuando un
+          departamento sombrilla solo suma a sus negociados, se cuentan los negociados para no duplicar. El desglose se publica
+          solo si la suma de las agencias es <b>exactamente</b> igual al total que declara el documento. El cambio contra el año
+          anterior se calcula solo cuando la agencia aparece con el mismo nombre en ambos años. No incluye fondos federales,
+          fondos especiales ni las asignaciones aprobadas en otras resoluciones.
+        </p>
+      </section>
+
+      <section id="municipios" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Municipios y distritos</h2>
         <p>
           Una medida &ldquo;menciona&rdquo; un municipio cuando su título oficial lo nombra. Se excluyen coincidencias que no se
@@ -156,7 +198,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="similares">
+      <section id="similares" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Medidas parecidas</h2>
         <p>
           Se comparan las palabras de los títulos oficiales con una técnica estándar de recuperación de información (TF-IDF y
@@ -169,7 +211,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="destacados">
+      <section id="destacados" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Fuera de lo común</h2>
         <p>Una medida se marca cuando cumple una condición verificable, siempre comparada con el resto del cuatrienio:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -187,7 +229,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section id="alcance">
+      <section id="alcance" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Alcance de una medida</h2>
         <p>
           El sitio no estima el &ldquo;impacto&rdquo; de una medida, porque eso requiere juicios que los datos no pueden
@@ -197,7 +239,7 @@ export default function Page() {
         </p>
       </section>
 
-      <section>
+      <section id="limitaciones" className="scroll-mt-20">
         <h2 className="mb-2 text-xl font-semibold">Limitaciones</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>Los datos son tan completos como el registro de SUTRA; puede haber demoras entre un evento y su publicación.</li>

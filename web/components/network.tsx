@@ -32,7 +32,8 @@ export default function Network({ nodes, edges }: { nodes: Node[]; edges: Edge[]
   const maxW = Math.max(1, ...shown.map((e) => e.w));
   const maxT = Math.max(...nodes.map((n) => n.total));
   const neighbors = new Set(hover ? shown.filter((e) => e.a === hover || e.b === hover).flatMap((e) => [e.a, e.b]) : []);
-  const hoverEdges = hover ? shown.filter((e) => e.a === hover || e.b === hover).sort((a, b) => b.w - a.w) : [];
+  // the side list ignores the slider, so people with only small collaborations still show who they work with
+  const hoverEdges = hover ? edges.filter((e) => (e.a === hover || e.b === hover) && (!crossOnly || e.cross) && pos[e.a] && pos[e.b]).sort((a, b) => b.w - a.w) : [];
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
@@ -106,6 +107,7 @@ export default function Network({ nodes, edges }: { nodes: Node[]; edges: Edge[]
           <div>
             <div className="font-semibold">{pos[hover].n.name}</div>
             <div className="mb-2 text-xs text-zinc-500">{partyShort(pos[hover].n.party)} · {pos[hover].n.chamber}</div>
+            <div className="mb-1 text-xs text-zinc-500">Con quién firma más medidas (todas las conexiones):</div>
             <ul className="space-y-1">
               {hoverEdges.slice(0, 15).map((e) => {
                 const o = pos[e.a === hover ? e.b : e.a].n;

@@ -2,7 +2,7 @@ export const dynamicParams = false;
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { legislators, people, legislatorBySlug, legislator, measure } from "@/lib/data";
-import { Card, Stat, MeasureList, PartyDot } from "@/components/ui";
+import { Card, Stat, MeasureList, PartyDot, FeedLink } from "@/components/ui";
 import { VotingSection } from "@/components/voting";
 import { DistrictSection } from "@/components/district";
 import { BarList, MonthColumns, SegmentedBar } from "@/components/charts";
@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/legisladores/[slug]">) {
   const l = legislatorBySlug((await params).slug);
-  return { title: l?.name ?? "Legislador" };
+  return { title: l?.name ?? "Legislador", alternates: l && !l.group ? { types: { "application/atom+xml": `/feeds/legisladores/${l.slug}.xml` } } : undefined };
 }
 
 export default async function Page({ params }: PageProps<"/legisladores/[slug]">) {
@@ -42,6 +42,7 @@ export default async function Page({ params }: PageProps<"/legisladores/[slug]">
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{l.name}</h1>
         <div className="mt-1 flex flex-wrap items-center gap-3 text-zinc-600">
           <PartyDot party={l.party} /> <span>{PARTY_NAME[l.party] ?? l.party}</span> · <span>{l.position || l.chamber}</span>{/Acumulaci/.test(l.position) && <span className="text-sm text-zinc-500">(electo por toda la isla)</span>}
+          {!l.group && <FeedLink href={`/feeds/legisladores/${l.slug}.xml`} />}
         </div>
       </div>
 
@@ -49,8 +50,8 @@ export default async function Page({ params }: PageProps<"/legisladores/[slug]">
         <Stat label="Como autor" value={num(l.authored)} note={l.group ? "delegación de partido" : `#${rank} de ${peers.length} en ${l.chamber === "Senado" ? "el Senado" : "la Cámara"}`} />
         <Stat label="Como coautor" value={num(l.coauthored)} />
         <Stat label="Leyes" value={num(l.laws)} note="como autor o coautor" />
-        <Stat label="Medidas aprobadas" value={pct(l.passed, l.total)} note={`${num(l.passed)} de ${num(l.total)} · incluye resoluciones de un cuerpo`} />
-        <Stat label="Colaboradores" value={num(l.n_collaborators)} note={`${pct(l.cross_party, l.collab_total)} de co-firmas con otros partidos`} />
+        <Stat how="estados" label="Medidas aprobadas" value={pct(l.passed, l.total)} note={`${num(l.passed)} de ${num(l.total)} · incluye resoluciones de un cuerpo`} />
+        <Stat how="colaboracion" label="Colaboradores" value={num(l.n_collaborators)} note={`${pct(l.cross_party, l.collab_total)} de co-firmas con otros partidos`} />
       </div>
 
       <VotingSection l={l} peers={peers} />

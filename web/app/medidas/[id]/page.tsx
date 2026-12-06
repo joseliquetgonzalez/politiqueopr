@@ -6,7 +6,7 @@ import { reached, finalVotes, LAWMAKING } from "@/lib/analysis";
 import { Card, StatusBadge, PartyDot } from "@/components/ui";
 import { RollCall } from "@/components/rollcall";
 import { CODE_LABEL, HIGHLIGHT, fmtDate, money, num } from "@/lib/labels";
-import { lawPages } from "@/lib/data";
+import { lawPages, budget } from "@/lib/data";
 
 const LAW_PAGE = () => new Set(lawPages().map((l) => l.key));
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -49,6 +49,7 @@ export default async function Page({ params }: PageProps<"/medidas/[id]">) {
   const lawPage = LAW_PAGE();
   const similar = m.similar.map((x) => ({ ...x, m: measure(x.id)! })).filter((x) => x.m);
   const general = LAWMAKING.has(m.code) && m.municipios.length === 0 && m.districts_named.length === 0;
+  const budgetYear = budget().find((y) => y.approved?.id === m.id || y.other.some((o) => o.id === m.id) || y.amendments.some((a) => a.id === m.id));
 
   return (
     <div className="space-y-6">
@@ -88,6 +89,12 @@ export default async function Page({ params }: PageProps<"/medidas/[id]">) {
           {m.days_to_law != null && <span>{num(m.days_to_law)} días desde radicación hasta ley</span>}
           <a href={m.url} className="underline" target="_blank" rel="noreferrer">Expediente oficial en SUTRA ↗</a>
         </div>
+        {budgetYear && (
+          <p className="mt-3 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-700">
+            Esta medida es parte del presupuesto del año fiscal {budgetYear.label}.{" "}
+            <Link href={`/presupuesto#af${budgetYear.fy}`} className="underline">Ver el presupuesto y su desglose por agencia</Link>
+          </p>
+        )}
       </div>
 
       {m.highlights.length > 0 && (
@@ -258,7 +265,23 @@ export default async function Page({ params }: PageProps<"/medidas/[id]">) {
           )}
           {m.committees.length > 0 && (
             <Card title="Comisiones">
-              <ul className="space-y-1 text-sm">{m.committees.map((c) => <li key={c}>{c}</li>)}</ul>
+              {m.committee_refs?.length ? (
+                <ul className="space-y-2 text-sm">
+                  {m.committee_refs.map((c) => (
+                    <li key={c.slug + c.start}>
+                      <Link href={`/comisiones/${c.slug}`} className="hover:underline">{c.name}</Link>
+                      <span className="text-zinc-500"> ({c.chamber})</span>
+                      <div className="text-xs text-zinc-500">
+                        {{ reported: "Informe a favor", unfavorable: "No recomendó aprobarla", relieved: "Relevada de la comisión", open: "Esperando informe", no_report: "Sin informe propio" }[c.outcome]}
+                        {c.outcome === "open" ? ` · ${c.days} días desde el referido` : c.end ? ` · ${c.days === 0 ? "el mismo día" : `${c.days} días`}` : ""}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="space-y-1 text-sm">{m.committees.map((c) => <li key={c}>{c}</li>)}</ul>
+              )}
+              <p className="mt-3 text-xs text-zinc-500"><Link href="/metodologia#comisiones" className="underline">Cómo se calcula</Link></p>
             </Card>
           )}
         </div>

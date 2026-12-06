@@ -17,7 +17,10 @@ const NAV = [
   ["/medidas", "Medidas"],
   ["/legisladores", "Legisladores"],
   ["/votaciones", "Votaciones"],
+  ["/comisiones", "Comisiones"],
   ["/leyes", "Leyes en revisión"],
+  ["/presupuesto", "Presupuesto"],
+  ["/cuatrienios", "Cuatrienios"],
   ["/municipios", "Municipios"],
   ["/temas", "Temas"],
   ["/colaboracion", "Colaboración"],
@@ -49,8 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Datos: <a className="underline" href="https://sutra.oslpr.org">SUTRA — Sistema Único de Trámite Legislativo</a>,
             Oficina de Servicios Legislativos de Puerto Rico. Cada medida enlaza a su expediente oficial. Las clasificaciones
             por tema y tipo de acción se derivan automáticamente del título oficial; vea la{" "}
-            <Link className="underline" href="/metodologia">metodología</Link>. Proyecto independiente, no afiliado a la
-            Asamblea Legislativa.
+            <Link className="underline" href="/metodologia">metodología</Link>.{" "}
+            <Link className="underline" href="/datos">Descargue los datos</Link> o siga los cambios por RSS. Código{" "}
+            <a className="underline" href="https://github.com/joseliquetgonzalez/politiqueopr">abierto</a>. Proyecto
+            independiente, no afiliado a la Asamblea Legislativa.
           </div>
         </footer>
       </body>

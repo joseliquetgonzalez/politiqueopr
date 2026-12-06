@@ -51,10 +51,10 @@ export default function Home() {
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Medidas radicadas" value={num(st.total)} note={Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${num(n)} ${g.toLowerCase()}`).slice(0, 3).join(" · ")} />
+        <Stat how="tipos" label="Medidas radicadas" value={num(st.total)} note={Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${num(n)} ${g.toLowerCase()}`).slice(0, 3).join(" · ")} />
         <Stat label="Proyectos de ley" value={num(bills.length)} note={`${num(st.codes.PC ?? 0)} Cámara · ${num(st.codes.PS ?? 0)} Senado`} />
-        <Stat label="Leyes aprobadas" value={num(st.n_laws)} note={`${pct(f.law, f.filed)} de los proyectos radicados`} />
-        <Stat label="Tiempo mediano a ley" value={st.median_days_to_law != null ? `${st.median_days_to_law} días` : "—"} note="desde la radicación hasta la firma" />
+        <Stat how="estados" label="Leyes aprobadas" value={num(st.n_laws)} note={`${pct(f.law, f.filed)} de los proyectos radicados`} />
+        <Stat how="estados" label="Tiempo mediano a ley" value={st.median_days_to_law != null ? `${st.median_days_to_law} días` : "—"} note="desde la radicación hasta la firma" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">

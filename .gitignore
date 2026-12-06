@@ -9,3 +9,6 @@ web/public/data/
 web/out/
 web/.wrangler/
 __pycache__/
+web/public/datos/
+web/public/feeds/
+data/terms/

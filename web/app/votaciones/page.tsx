@@ -24,9 +24,9 @@ export default function Page() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Votaciones registradas" value={num(v.vote_events)} note="con totales oficiales en SUTRA" />
-        <Stat label="Con voto individual verificado" value={pct(v.validated / v.sheets, 0)} note={`${num(v.validated)} de ${num(v.sheets)} hojas · ${num(v.voice)} a viva voz`} />
-        <Stat label="Aprobadas sin votos en contra" value={pct(v.unanimous_share, 0)} note="de todas las votaciones registradas" />
-        <Stat label="PNP y PPD votaron distinto" value={pct(v.pnp_ppd.split / v.pnp_ppd.both, 0)} note={`${num(v.pnp_ppd.split)} de ${num(v.pnp_ppd.both)} votaciones (mayoría de cada delegación)`} />
+        <Stat how="votos" label="Con voto individual verificado" value={pct(v.validated / v.sheets, 0)} note={`${num(v.validated)} de ${num(v.sheets)} hojas · ${num(v.voice)} a viva voz`} />
+        <Stat how="votos" label="Aprobadas sin votos en contra" value={pct(v.unanimous_share, 0)} note="de todas las votaciones registradas" />
+        <Stat how="votos" label="PNP y PPD votaron distinto" value={pct(v.pnp_ppd.split / v.pnp_ppd.both, 0)} note={`${num(v.pnp_ppd.split)} de ${num(v.pnp_ppd.both)} votaciones (mayoría de cada delegación)`} />
       </div>
 
       <Card title="Disciplina de partido" sub="% de votos (a favor o en contra) que coinciden con la mayoría de la propia delegación">

@@ -40,10 +40,10 @@ export default function Page() {
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Medidas que nombran un municipio" value={num(g.with_mention)} note={`${((100 * g.bills_with_mention) / g.bills).toFixed(0)}% de los proyectos y resoluciones conjuntas`} />
+        <Stat how="municipios" label="Medidas que nombran un municipio" value={num(g.with_mention)} note={`${((100 * g.bills_with_mention) / g.bills).toFixed(0)}% de los proyectos y resoluciones conjuntas`} />
         <Stat label="Más mencionado" value={byN[0].name} note={`${num(byN[0].n)} medidas`} />
         <Stat label="Menos mencionado" value={byN[byN.length - 1].name} note={`${num(byN[byN.length - 1].n)} medidas`} />
-        <Stat label="Cuando un legislador de distrito nombra un lugar…" value={g.district_share_median != null ? `${(g.district_share_median * 100).toFixed(0)}%` : "—"} note="…es de su propio distrito (mediana)" />
+        <Stat how="municipios" label="Cuando un legislador de distrito nombra un lugar…" value={g.district_share_median != null ? `${(g.district_share_median * 100).toFixed(0)}%` : "—"} note="…es de su propio distrito (mediana)" />
       </div>
 
       <Card title="Mapa de atención legislativa" sub="Toque o pase el cursor sobre un municipio para ver el detalle; haga clic para abrir su página.">

@@ -16,6 +16,7 @@ export type Measure = {
   laws: { key: string; name: string | null; n: number }[];
   similar: { id: string; s: number; tag?: "same" | "template" | "near" }[];
   highlights: { k: HighlightKind; ks: HighlightKind[]; t: string }[];
+  committee_refs?: { slug: string; name: string; chamber: string | null; outcome: "reported" | "unfavorable" | "relieved" | "open" | "no_report"; start: string; end: string | null; days: number }[];
   summary?: { synopsis: string; changes?: string[]; affected?: string[]; source: string };
 };
 export type HighlightKind = "rapida" | "amplia" | "bipartidista" | "renida" | "abstenciones" | "contra_mayoria" | "veto_unanime";
@@ -69,6 +70,18 @@ export type Stats = {
     with_mention: number; bills_with_mention: number; bills: number; district_share_median: number | null;
     census_source: string; district_source: string; district_url: string;
   };
+  downloads: { updated: string | null; files: { file: string; rows: number; bytes: number }[] };
+  feeds: { n: number; topics: string[]; site: string };
+  terms: {
+    current: string; month: number; day: number; as_of: string;
+    terms: {
+      term: string; months: number; complete: boolean; codes: Record<string, number>;
+      same_point: TermCounts; full: TermCounts;
+      series: Record<"filed" | "bills" | "laws" | "jr" | "veto_express" | "veto_pocket", number[]>;
+      topics: { filed: Record<string, number>; laws: Record<string, number> };
+    }[];
+  };
+  committees_summary: { n: number; referrals: number; as_of: string; open: number; open_over_180: number; median_days: number };
   highlights: {
     counts: Partial<Record<HighlightKind, number>>; median_days_to_law: number; p10_days_to_law: number;
     wide_threshold: number; multi_party_share: number; examples: Partial<Record<HighlightKind, string[]>>;
@@ -78,6 +91,20 @@ export type Stats = {
     cohesion: Record<string, number>; pnp_ppd: { both: number; split: number };
     divisive: { mid: string; ev: number; date: string; chamber: string; official: Vote; ref: string; title: string; event: string; by_party: Roll["by_party"] }[];
   };
+};
+
+export type TermCounts = { filed: number; bills: number; laws: number; jr: number; veto_express: number; veto_pocket: number; median_days_to_law: number | null };
+export type BudgetAgency = { name: string; total: number; parent?: string; prev?: number };
+export type BudgetSector = { name: string; total: number; agencies: BudgetAgency[] };
+type BudgetRef = { id: string; ref: string; status: string; status_label: string; filed: string; title_total: number | null };
+export type BudgetYear = {
+  fy: number; label: string; compare_to?: string;
+  approved: (BudgetRef & {
+    fy: number; total: number | null; votes: Record<string, Vote & { date: string }>; signed: string | null; rc: string | null;
+    line_veto: string | null; source?: string; source_kind?: string; sectors?: BudgetSector[];
+  }) | null;
+  other: BudgetRef[];
+  amendments: (Omit<BudgetRef, "title_total"> & { from: number | null; to: number | null; line_veto: string | null; rc: string | null })[];
 };
 
 const DIR = path.join(process.cwd(), "data");
@@ -107,6 +134,16 @@ export function legislatorBySlug(slug: string) {
   return legislators().find((l) => l.slug === slug);
 }
 
+export const budget = () => load<BudgetYear[]>("budget.json");
+export type Committee = {
+  slug: string; name: string; chamber: string; referred: number; measures: number;
+  reported: number; unfavorable: number; relieved: number; open: number; no_report: number;
+  median_days: number | null; open_over_180: number; codes: Record<string, number>;
+  waiting: { id: string; since: string; days: number }[];
+  recent: { id: string; date: string; outcome: "reported" | "unfavorable" | "relieved"; days: number }[];
+};
+export const committees = () => load<Committee[]>("committees.json");
+export const committee = (slug: string) => committees().find((c) => c.slug === slug);
 export const laws = () => load<Law[]>("laws.json");
 let lawByKey: Map<string, Law> | null = null;
 export function law(key: string) {

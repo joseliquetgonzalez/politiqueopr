@@ -2,7 +2,7 @@ export const dynamicParams = false;
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { legislator, measure, municipio, municipios, stats } from "@/lib/data";
-import { Card, MeasureList, PartyDot, Stat } from "@/components/ui";
+import { Card, MeasureList, PartyDot, Stat, FeedLink } from "@/components/ui";
 import { PRMap } from "@/components/prmap";
 import { BUCKET, num } from "@/lib/labels";
 
@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/municipios/[slug]">) {
   const m = municipio((await params).slug);
-  return { title: m ? `${m.name} — medidas legislativas` : "Municipio" };
+  return { title: m ? `${m.name} — medidas legislativas` : "Municipio", alternates: m && m.n ? { types: { "application/atom+xml": `/feeds/municipios/${m.slug}.xml` } } : undefined };
 }
 
 function Person({ lid, note }: { lid: string; note?: string }) {
@@ -44,6 +44,7 @@ export default async function Page({ params }: PageProps<"/municipios/[slug]">) 
           Población {num(m.pop)} · {(m.poverty * 100).toFixed(0)}% bajo el nivel de pobreza · ingreso mediano del hogar ${num(m.income)}
           <span className="text-zinc-400"> (Censo, ACS 2019–2023)</span>
         </p>
+        {m.n > 0 && <div className="mt-2"><FeedLink href={`/feeds/municipios/${m.slug}.xml`} label={`Seguir medidas sobre ${m.name}`} /></div>}
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

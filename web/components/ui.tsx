@@ -17,10 +17,14 @@ export function Card({ title, sub, children, className = "", right }: { title?: 
   );
 }
 
-export function Stat({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
+/** `how`: anchor in /metodologia explaining how the figure is computed. */
+export function Stat({ label, value, note, how }: { label: string; value: React.ReactNode; note?: React.ReactNode; how?: string }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-4">
-      <div className="text-sm text-zinc-500">{label}</div>
+      <div className="flex items-start justify-between gap-2 text-sm text-zinc-500">
+        <span>{label}</span>
+        {how && <a href={`/metodologia#${how}`} title="Cómo se calcula esta cifra" className="shrink-0 rounded-full border border-zinc-300 px-1.5 text-[11px] leading-4 text-zinc-500 hover:bg-zinc-50">?</a>}
+      </div>
       <div className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{value}</div>
       {note && <div className="mt-1 text-xs text-zinc-500">{note}</div>}
     </div>
@@ -75,5 +79,15 @@ export function MeasureList({ items }: { items: MeasureRow[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Link to an Atom feed: follow changes in any feed reader, no account needed. */
+export function FeedLink({ href, label = "Seguir por RSS" }: { href: string; label?: string }) {
+  return (
+    <a href={href} title="Recibir cada nueva acción en un lector de RSS (Feedly, Inoreader, NetNewsWire…). No requiere cuenta." className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-2.5 py-0.5 text-xs text-zinc-600 hover:bg-zinc-50">
+      <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="currentColor" /><path d="M1 6a9 9 0 0 1 9 9M1 1a14 14 0 0 1 14 14" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+      {label}
+    </a>
   );
 }
